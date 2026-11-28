@@ -83,6 +83,8 @@ A critical security finding is reported at once, and the rest of the work carrie
 | `/agentic-harness-improve` | Improve the harness from evidence |
 | `/agentic-outer-loop` | Set up the triggers that start the loop unattended |
 
+Every agent also has its own command, `/agentic-<agent> <task>`, such as `/agentic-verifier` or `/agentic-test-designer`. It runs that one agent, reports its result, and launches nothing after it. The orchestrator's command is `/agentic-orchestrate`.
+
 ## Reports
 
 - An agent writes its report into `~/agentic/report/<project>/`, never into the project, per `rules/report.rules.md`.

@@ -136,6 +136,21 @@ class SyncTest(Sandbox):
         path.write_text(path.read_text(encoding="utf-8").replace('event = "on-stop"', 'event = "on-nap"'), encoding="utf-8")
         self.assert_rejected("unknown events")
 
+    def test_every_agent_but_the_orchestrator_gets_its_own_command(self):
+        for path in (self.root / ".agents/agents").glob("*.md"):
+            if path.name in ("README.md", "orchestrator.md"):
+                continue
+            skill = self.root / ".claude/skills" / f"agentic-{path.stem}" / "SKILL.md"
+            self.assertTrue(skill.exists(), skill)
+            self.assertIn(f"name: agentic-{path.stem}\n", skill.read_text(encoding="utf-8"))
+        self.assertFalse((self.root / ".claude/skills/agentic-orchestrator").exists())
+
+    def test_an_agent_whose_command_is_already_a_skill_is_rejected(self):
+        shutil.copy(self.agent("verifier"), self.agent("verify"))
+        path = self.agent("verify")
+        path.write_text(path.read_text(encoding="utf-8").replace("name: verifier", "name: verify", 1), encoding="utf-8")
+        self.assert_rejected("is already a skill")
+
     def test_a_taken_or_invalid_name_cannot_be_created(self):
         self.assertEqual(sync(self.root, "--can-create", "verifier").returncode, 1)
         self.assertEqual(sync(self.root, "--can-create", "Not_Kebab").returncode, 1)

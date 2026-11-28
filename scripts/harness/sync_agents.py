@@ -208,6 +208,43 @@ def roster(agents):
     return "\n".join(lines) + "\n"
 
 
+AGENT_COMMAND = """---
+name: {command}
+description: Runs only the {name} agent on the task typed after the command, and reports its result without launching the next agent. {description}
+---
+
+# /{command}
+
+Run the `{name}` agent, and only that agent, on the task the owner typed after the command. With no task given, ask for it in one line.
+
+1. Take the task as written; it may be in Bahasa Indonesia or in English. Make the request slug English, and answer in English.
+2. Write the brief: one JSON object with `task`, `goal`, `acceptance`, `paths_allowed`, `paths_forbidden`, `verify`, and `reports`, per `harness/README.md` in `~/agentic`. Pass the paths of earlier reports, never their text.
+3. Where `{name}` is a verifier or a reviewer, the brief holds the requirements and the `git diff`, and nothing the author wrote about the change.
+4. Launch the `{name}` agent with the brief and nothing else: never the conversation.
+5. When it returns, read its closing JSON and tell the owner the status, the summary, the report path, and the agent it named as next.
+6. Do not launch that next agent. This command runs one agent; `/agentic-orchestrate` runs the whole loop.
+"""
+
+
+def agent_commands(agents, skills, errors):
+    """One generated `/agentic-<agent>` skill per agent. The orchestrator is the main session, so its command is `/agentic-orchestrate`."""
+    taken = {skill["name"] for skill in skills}
+    commands = []
+    for agent in agents:
+        if agent["name"] == "orchestrator":
+            continue
+        command = SKILL_PREFIX + agent["name"]
+        if command in taken:
+            errors.append(f".agents/agents/{agent['name']}.md: its command `/{command}` is already a skill; rename one of them")
+            continue
+        if len(command) > 64:
+            errors.append(f".agents/agents/{agent['name']}.md: its command `/{command}` is over 64 characters")
+            continue
+        text = AGENT_COMMAND.format(command=command, name=agent["name"], description=agent["description"])
+        commands.append({"name": command, "description": "", "files": {"SKILL.md": text.encode("utf-8")}})
+    return commands
+
+
 def build(root, scope):
     """Every generated file as {absolute path: bytes}, with the errors and warnings met on the way."""
     errors, warnings, files, owned = [], [], {}, set()
@@ -229,6 +266,7 @@ def build(root, scope):
             skill["files"]["references/roster.md"] = roster_bytes
     if scope == "repo":
         files[root / ROSTER] = roster_bytes
+    commands = agent_commands(agents, skills, errors)
 
     for name, target in config["targets"].items():
         missing = [tier for tier in TIERS if tier not in target.get("models", {})]
@@ -240,7 +278,7 @@ def build(root, scope):
             "agents": target.get("agents_dir" if scope == "repo" else "user_agents_dir", ""),
             "skills": target.get("skills_dir" if scope == "repo" else "user_skills_dir", ""),
         }
-        for (kind, rel), content in adapter.render(agents, skills, target).items():
+        for (kind, rel), content in adapter.render(agents, skills + commands, target).items():
             if folders[kind]:
                 base = Path(folders[kind]).expanduser() if scope == "user" else root / folders[kind]
                 files[base / rel] = content if isinstance(content, bytes) else content.encode("utf-8")

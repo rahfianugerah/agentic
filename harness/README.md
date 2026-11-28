@@ -104,6 +104,7 @@ description: What the skill does and when to use it, in one or two sentences.
 - **Frontmatter holds `name` and `description` only.** Any other key is an error in tools other than the one that invented it.
 - **`SKILL.md` is short and procedural**: numbered steps, the commands to run, and the output. Long material goes in `references/`, a file the skill fills in goes in `assets/`, and code goes in `scripts/`, each loaded only when a step needs it.
 - **Every file a skill names exists inside its own folder**, so the folder can be copied alone.
+- **Every agent gets a generated command, `/agentic-<agent>`,** written by the sync into each tool's skills folder from the agent's name and description. It runs that one agent and launches nothing after it. It is never edited by hand and never placed in `.agents/skills/`, and an agent whose command would take an existing skill's name is rejected. The orchestrator has none, because `/agentic-orchestrate` is its command.
 - **Every skill is named once in `AGENTS.md`.** A skill nothing points at is never used.
 
 ## What an Agent Returns

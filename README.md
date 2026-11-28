@@ -52,7 +52,7 @@ flowchart TD
 | [journal/](journal/) | One record per project per day: what was wrong, what was found, and what changed as a number |
 | [harness/](harness/README.md) | How the agent harness works: the formats, the tiers, the budgets, and how to add a tool or copy a piece into another repository |
 | [scripts/harness/](scripts/harness/) | The generator, the adapters, and the checks: sync, attribution, documents, and the fast test suite |
-| `.agents/` | The source of truth for the 17 agents, the 11 skills, the hooks, and the tier to model map. Hidden in Obsidian, which skips every folder whose name starts with a dot |
+| `.agents/` | The source of truth for the 17 agents, the 11 skills, a generated `/agentic-<agent>` command for each agent but the orchestrator, the hooks, and the tier to model map. Hidden in Obsidian, which skips every folder whose name starts with a dot |
 | `.claude/`, `.codex/` | Generated from `.agents/` by `scripts/harness/sync_agents.py`. Never edited by hand |
 
 ### What Stays on This Machine

@@ -43,7 +43,10 @@ def render_hooks(hooks, existing):
 
 def warnings(agents, hooks):
     read_only = [agent["name"] for agent in agents if "edit" not in agent["tools"]]
-    found = ["commit attribution has no file setting here; the commit-msg git hook enforces it"]
+    found = [
+        "commit attribution has no file setting here; the commit-msg git hook enforces it",
+        "it reads skills from .agents/skills in place, so the /agentic-<agent> commands reach it only through --scope user",
+    ]
     if read_only:
         found.append(f"no per-agent tool list; {len(read_only)} read-only agents are told so in their instructions instead")
     return found
