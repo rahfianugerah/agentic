@@ -10,7 +10,7 @@ tags:
 # Commit Standard
 
 > [!important]
-> Every commit follows Conventional Commits, written in English, with each change explained as a list item.
+> Every commit follows Conventional Commits, written in English, short, dense, and clear, with each change explained as a list item of one line.
 
 ## Core Requirement
 
@@ -28,7 +28,7 @@ flowchart TD
   B -->|No| SP["Split into several commits"]
   SP --> A
   B -->|Yes| H["type, scope, imperative description"]
-  H --> BD["Body: one list item per change"]
+  H --> BD["Body: one list item per change, one line each"]
   BD --> C{"Secret, emoji, or attribution present?"}
   C -->|Yes| RM["Remove it"]
   RM --> C
@@ -151,7 +151,7 @@ fix(auth,api): reject an expired refresh token
 1. Imperative mood, as an instruction: "add", "fix", "remove", "update". Not "added" or "adds".
 2. Start lowercase, unless the first word is a proper noun or an identifier that is normally capitalized.
 3. No trailing period.
-4. Aim for a first line of about 72 characters, so it reads in full in `git log --oneline` and on the hosting platform. A longer line is acceptable when a shorter one would lose meaning: a clear, professional description beats a short, vague one. Never cut a description down to an abbreviation or a fragment only to fit.
+4. **No length limit, but short, dense, and clear.** Say exactly what the commit does in as few words as that takes. A long description is fine when every word carries meaning; filler and the reason for the change are not, because the reason belongs in the body. Never cut a description down to an abbreviation or a fragment either.
 5. State what the commit does, not what you did.
 6. No issue number in the description. That is what a footer is for.
 
@@ -169,7 +169,7 @@ Incorrect, past tense, capitalized, trailing period:
 feat(dashboard): Added new graphics.
 ```
 
-Incorrect, over 72 characters and explaining in the subject:
+Incorrect, past tense, and the reason padded into the description instead of the body:
 
 ```text
 feat(dashboard): added new graphics for the dashboard page because the old ones were unreadable
@@ -185,7 +185,7 @@ The body is required. Every change in the commit gets its own list item.
 4. Start each item with a capital letter and an imperative verb: "Add", "Fix", "Remove", "Replace", "Move", "Rename", "Update".
 5. No trailing period on an item.
 6. Explain the change and its purpose or effect in the same item, so a reader does not need the diff to understand it.
-7. Wrap a long item at 100 characters, continuation indented two spaces.
+7. **One item is one line, however long.** Never break an item onto a second line. A wrapped item reads as two changes, its second half looks like an item without a marker, and a tool that reads the body line by line splits it. Keep the item short, dense, and clear instead.
 8. No nested list. One level deep.
 9. A single-change commit still uses a single-item list.
 10. Never list a file name alone. Describe the change, and name the file only when it adds clarity.
@@ -200,13 +200,29 @@ feat(dashboard): add the reporting charts
 - Add a shared chart color palette so every chart on the page uses the same series colors
 ```
 
-Correct, a single change with a wrapped item:
+Correct, a single change:
 
 ```text
 fix(api): return 422 for an invalid page parameter
 
-- Validate the page query parameter before the query runs, so an invalid value returns 422
-  instead of a 500
+- Validate the page query parameter before the query runs, so an invalid value returns 422 instead of a 500
+```
+
+Incorrect, an item broken across two lines:
+
+```text
+fix(wave): run the wave loop in one direction
+
+- Fix the wave loop so it moves in one direction and closes the loop
+  hole that let it reverse
+```
+
+Correct, the same item on one line:
+
+```text
+fix(wave): run the wave loop in one direction
+
+- Fix the wave loop so it moves in one direction and closes the loophole that let it reverse
 ```
 
 Incorrect, no body:
@@ -241,7 +257,7 @@ Optional, after exactly one blank line following the body.
 
 - A word token, then `: ` or ` #`, then the value.
 - Use `-` in place of a space inside a token, such as `Reviewed-by`. `BREAKING CHANGE` is the only token allowed to contain a space.
-- One footer per line.
+- One footer per line, never wrapped onto a second line.
 
 | Token | Use for | Example |
 | :- | :- | :- |
@@ -312,8 +328,7 @@ feat(api)!: require an Authorization header on every report endpoint
 - Add header validation to every report endpoint, so an unauthenticated request is rejected
 - Remove the anonymous read path the internal dashboard used
 
-BREAKING CHANGE: every report endpoint now requires an Authorization header. A client without
-a token receives a 401.
+BREAKING CHANGE: every report endpoint now requires an Authorization header. A client without a token receives a 401.
 ```
 
 Correct, marker only:
@@ -430,8 +445,9 @@ Rules:
 - The message is written in English.
 - The type is on the allowed list and is lowercase.
 - The scope, when present, is a single lowercase noun matching the scope already used for that area.
-- The description is imperative, has no trailing period, and the first line stays around 72 characters without losing meaning.
+- The description is imperative, has no trailing period, and is short, dense, and clear, with no length limit.
 - The body is present and is a flat `-` list.
+- Every list item and every footer is one line, never wrapped.
 - Every change in the commit has its own item, and each item explains the purpose or the effect.
 - A breaking change is marked with `!`, a `BREAKING CHANGE` footer, or both.
 - Every footer uses a permitted token and sits after a single blank line.

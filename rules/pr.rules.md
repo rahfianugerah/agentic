@@ -167,7 +167,7 @@ Same structure as a commit description:
 1. The type is required, lowercase, and from the Types table in [[commit.rules.md]].
 2. The scope is optional and follows the Scope rules there: a single lowercase noun, no file path, reused from what the project already uses for that area.
 3. A `!` immediately before the colon marks a breaking change.
-4. The description is imperative, starts lowercase unless the first word is a proper noun, has no trailing period, and stays around 72 characters. A longer title is acceptable when a shorter one would lose meaning; a clear, professional title beats a short, vague one.
+4. The description is imperative, starts lowercase unless the first word is a proper noun, has no trailing period, and is short, dense, and clear, with no length limit, per [[commit.rules.md]].
 5. No issue number in the title. Use the Related Issues section.
 6. When a pull request carries several commits, the title describes its overall concern. Do not concatenate two types or two scopes into one title.
 
@@ -358,7 +358,7 @@ The `##` headings that lay out Summary, Changes, Results, Test Plan, and Related
 
 ## Definition of Done
 
-- The title is in English, follows `<type>[scope]: <description>`, stays around 72 characters without losing meaning, and has no trailing period.
+- The title is in English, follows `<type>[scope]: <description>`, is short, dense, and clear, and has no trailing period.
 - The type is on the allowed list in [[commit.rules.md]] and is lowercase.
 - The scope, when present, is a single lowercase noun matching the scope already used for that area.
 - Summary, Changes, and Test Plan are all present.

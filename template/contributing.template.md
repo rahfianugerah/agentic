@@ -88,7 +88,8 @@ Every commit follows Conventional Commits, in English:
 ```
 
 - The type is one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`.
-- The description is imperative, lowercase, without a trailing period, and about 72 characters.
+- The description is imperative, lowercase, without a trailing period, and short, dense, and clear, with no length limit.
+- Each list item is one line, never wrapped onto a second line.
 - One concern per commit.
 - No emoji, and no tool or AI attribution of any kind.
 - Never commit a secret, a key, an `.env` file, or real data.
