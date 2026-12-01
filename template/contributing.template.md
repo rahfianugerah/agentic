@@ -91,7 +91,7 @@ Every commit follows Conventional Commits, in English:
 - The description is imperative, lowercase, without a trailing period, and short, dense, and clear, with no length limit.
 - Each list item is one line, never wrapped onto a second line.
 - One concern per commit.
-- No emoji, and no tool or AI attribution of any kind.
+- No emoji. A commit an AI helped make ends with `Co-Authored-By: Claude <noreply@anthropic.com>`, and no other line credits a tool or a model.
 - Never commit a secret, a key, an `.env` file, or real data.
 
 ## Pull Requests

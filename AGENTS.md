@@ -11,7 +11,7 @@ The handbook every agent reads first, in this repository and in every project th
 5. **The author never grades the work.** A separate agent verifies it, from the requirements and the diff alone.
 6. **Never read a real environment file, a secret, or protected data**, and never run a secret manager command, per `rules/env.rules.md`, `rules/secret.rules.md`, and `rules/data.rules.md`.
 7. **Never push, open a pull request, or merge unless the owner asks for that action.** A local commit at a close is expected.
-8. **The work is the owner's alone.** No tool or model is named as an author, a co-author, or a generator, in a commit, a pull request, a comment, or a file. `scripts/harness/check_attribution.py` rejects it.
+8. **A commit an AI helped make says so, in one trailer only.** It ends with `Co-Authored-By: Claude <noreply@anthropic.com>`, per `rules/commit.rules.md`. No other line names a tool or a model as an author or a generator, in a commit, a pull request, a comment, or a file. `scripts/harness/check_attribution.py` allows that trailer and rejects every other credit.
 
 ## Read the Rule You Need, When You Need It
 

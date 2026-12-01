@@ -72,7 +72,7 @@ git fetch origin
 git log --format='%h %s%n%b' origin/<base>..origin/<head>
 ```
 
-Check each commit against [[commit.rules.md]]: the subject shape and an allowed type, a professional message with no emoji, a flat `-` body with one change per item, one concern, no footer the commit standard does not permit, no attribution of any kind, and no secret or personal data.
+Check each commit against [[commit.rules.md]]: the subject shape and an allowed type, a professional message with no emoji, a flat `-` body with one change per item, one concern, no footer the commit standard does not permit, no attribution other than the AI co-author trailer, and no secret or personal data.
 
 A commit that fails is fixed before the pull request is opened. A commit that exists only locally is reworded or split there. **A commit already pushed to a shared branch is never rewritten** without the owner's explicit permission, because rewriting it needs a force push; report it and wait.
 
@@ -120,7 +120,7 @@ Permission to merge is permission to merge cleanly. If a conflict appears, CI fa
 
 ### Attribution Is Unchanged
 
-An AI that opens or merges a pull request still records no attribution of any kind, per "No Tool or AI Attribution" below. The pull request belongs to the person accountable for the change. The AI may act on an instruction, and it never signs the work.
+An AI that opens or merges a pull request records no attribution in the pull request itself, per "No Tool or AI Attribution" below. Its commits carry only the AI co-author trailer of [[commit.rules.md]]. The pull request belongs to the person accountable for the change. The AI may act on an instruction, and it never signs the work.
 
 ## When to Open One
 
@@ -305,7 +305,7 @@ Do not use a token that is not on this table.
 
 ## No Tool or AI Attribution
 
-A pull request records what changed and why, not which tool was used to write it, the same principle [[commit.rules.md]] states for a commit.
+A pull request records what changed and why, not which tool was used to write it. An AI's help is recorded once, in the co-author trailer of each commit, per [[commit.rules.md]], and never repeated in the pull request.
 
 Never add, in a title, a description, or a comment:
 
@@ -314,7 +314,7 @@ Never add, in a title, a description, or a comment:
 - A tool name, an assistant name, a model name, or a product link used as attribution
 - A tool signature or watermark anywhere in the pull request
 
-`Co-authored-by` is reserved for a human who worked on the change.
+In a pull request, `Co-authored-by` is reserved for a human who worked on the change.
 
 ## Breaking Changes
 
@@ -367,7 +367,7 @@ The `##` headings that lay out Summary, Changes, Results, Test Plan, and Related
 - An experiment records the metric, the baseline, the parameters, the seed, and the data version.
 - A breaking change is marked with `!` and a `BREAKING CHANGE` line.
 - Related Issues, when present, uses only a permitted token.
-- No tool, AI, model, or bot attribution appears anywhere.
+- No tool, AI, model, or bot attribution appears in the title, the description, or a comment; the commits carry only the AI co-author trailer.
 - The pull request covers one logical concern.
 - A promotion carries an approving review from a human before it is merged, per [[branch.rules.md]].
 - No emoji of any kind is present, including a shortcode or a symbol used as one, and no prohibited character or decorative divider.

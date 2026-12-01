@@ -181,7 +181,7 @@ git config core.hooksPath scripts/harness/githooks
 | `after-agent` | One line in `harness/usage/agents.jsonl` per agent that finished, which is how every advisor consult is counted |
 
 > [!warning]
-> A tool with no hooks still gets every check, because the git hooks and `--check` do not depend on the tool. A tool with no setting for commit attribution is covered the same way: the `commit-msg` hook rejects the trailer whoever wrote it.
+> A tool with no hooks still gets every check, because the git hooks and `--check` do not depend on the tool. A tool with no setting for commit attribution is covered the same way: the `commit-msg` hook allows only the AI co-author trailer and rejects any other credit, whoever wrote it. The Claude Code adapter writes that trailer into `attribution.commit`, so Claude Code adds it to every commit it makes.
 
 ## Adding a Tool
 

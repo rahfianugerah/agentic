@@ -3,6 +3,8 @@
 import json
 import re
 
+from check_attribution import AI_TRAILER
+
 TOOLS = {
     "read": ["Read"],
     "search": ["Grep", "Glob"],
@@ -41,7 +43,7 @@ def render(agents, skills, target):
 
 def render_hooks(hooks, existing):
     settings = dict(existing)
-    settings["attribution"] = {"commit": "", "pr": "", "sessionUrl": False}
+    settings["attribution"] = {"commit": AI_TRAILER, "pr": "", "sessionUrl": False}
     settings["hooks"] = {}
     for hook in hooks:
         event, group, handler = EVENTS[hook["event"]]

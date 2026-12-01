@@ -29,7 +29,7 @@ flowchart TD
   SP --> A
   B -->|Yes| H["type, scope, imperative description"]
   H --> BD["Body: one list item per change, one line each"]
-  BD --> C{"Secret, emoji, or attribution present?"}
+  BD --> C{"Secret, emoji, or a credit other than the AI trailer?"}
   C -->|Yes| RM["Remove it"]
   RM --> C
   C -->|No| CM["Commit"]
@@ -266,23 +266,38 @@ Optional, after exactly one blank line following the body.
 | `Closes` | An issue this closes | `Closes: #123` |
 | `Reviewed-by` | The reviewer | `Reviewed-by: A Person` |
 | `Co-authored-by` | An additional human author | `Co-authored-by: A Person <person@example.com>` |
+| `Co-Authored-By` | The AI that helped make the commit, per "The AI Co-Author Trailer" | `Co-Authored-By: Claude <noreply@anthropic.com>` |
 
 Do not use a footer that is not on this table.
 
-## No Tool or AI Attribution
+## The AI Co-Author Trailer
 
-A commit records what changed in the codebase, not which tool was used to write it. You are accountable for the change either way.
+**A commit an AI helped make ends with one trailer, exactly this line, as its last footer:**
 
-Never add:
+```text
+Co-Authored-By: Claude <noreply@anthropic.com>
+```
 
-- A `Co-authored-by` footer naming an AI assistant, a model, or a bot
+A reader of the history sees at a glance which commits an AI helped write. You are still accountable for the change either way.
+
+That trailer is the only credit a commit carries. Never add:
+
+- Any other co-author or assistant trailer naming an AI assistant, a model, or a bot, such as one with a model version or another address
 - A "generated with", "created with", or "written with" footer or line of any kind
-- A tool name, an assistant name, a model name, or a product link used as attribution
-- A tool signature or watermark anywhere in the message
+- A tool name, an assistant name, a model name, or a product link anywhere else in the message
+- A tool signature, an emoji, or a watermark anywhere in the message
 
-`Co-authored-by` is reserved for a human who worked on the change.
+Correct:
 
-Incorrect:
+```text
+docs(rules): add the commit standard
+
+- Add commit.rules.md as the commit standard for every project
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+```
+
+Incorrect, a different trailer:
 
 ```text
 docs(rules): add the commit standard
@@ -292,7 +307,7 @@ docs(rules): add the commit standard
 Co-Authored-By: An AI Assistant <noreply@example.com>
 ```
 
-Incorrect:
+Incorrect, a generated-with line:
 
 ```text
 docs(rules): add the commit standard
@@ -300,14 +315,6 @@ docs(rules): add the commit standard
 - Add commit.rules.md as the commit standard for every project
 
 Generated with an AI coding tool
-```
-
-Correct:
-
-```text
-docs(rules): add the commit standard
-
-- Add commit.rules.md as the commit standard for every project
 ```
 
 ## Breaking Changes
@@ -451,7 +458,7 @@ Rules:
 - Every change in the commit has its own item, and each item explains the purpose or the effect.
 - A breaking change is marked with `!`, a `BREAKING CHANGE` footer, or both.
 - Every footer uses a permitted token and sits after a single blank line.
-- No tool, AI, model, or bot attribution appears anywhere in the message.
+- A commit an AI helped make ends with the AI co-author trailer, and no other tool, AI, model, or bot attribution appears anywhere in the message.
 - The commit covers one logical concern.
 - No emoji of any kind is present, including a shortcode or a symbol used as one, and no prohibited character, Markdown formatting, or decorative divider.
 - No secret, credential, or personal data is present in the message.

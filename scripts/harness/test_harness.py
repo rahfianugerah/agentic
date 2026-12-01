@@ -203,6 +203,28 @@ class AttributionTest(unittest.TestCase):
         self.assertTrue(check_attribution.problems(line, message=True))
         self.assertEqual(check_attribution.problems(line), [])
 
+    def test_the_ai_co_author_trailer_passes_and_only_that_trailer(self):
+        allowed = "Co-Authored-" + f"By: {BOT} <noreply@" + "anthropic.com>"
+        self.assertEqual(allowed, check_attribution.AI_TRAILER)
+        message = f"fix(api): reject an expired token\n\n- Reject an expired token\n\n{allowed}\n"
+        self.assertEqual(check_attribution.problems(message, message=True), [])
+        editor = message.replace("\n", "\r\n") + "# Please enter the commit message\n"
+        self.assertEqual(check_attribution.problems(editor, message=True), [])
+        verbose = f"{message}{check_attribution.SCISSORS}\n# Do not modify the line above.\ndiff --git a/x b/x\n+x\n"
+        self.assertEqual(check_attribution.problems(verbose, message=True), [])
+        self.assertEqual(check_attribution.problems(f'git commit -m "fix: x" -m "{allowed}"'), [])
+        for variant in (
+            allowed.replace(BOT, BOT + " Op" + "us"),
+            allowed.replace("anthropic.com", "example.com"),
+            f"fix: x\n\n{allowed}\nAssisted-" + "by: o3",
+            f"fix: x, written by {BOT}\n\n{allowed}",
+            f"fix: x\n\n{allowed}\n{allowed}",
+            f"fix: x\n\n{allowed}\n\n- Fix x",
+            f"fix: x {allowed}",
+            f"fix: x\n\n{allowed} Op" + "us",
+        ):
+            self.assertTrue(check_attribution.problems(variant, message=True), variant)
+
     def test_prose_about_the_rule_passes(self):
         self.assertEqual(check_attribution.problems("- No co-author trailer and no generated-with line."), [])
 

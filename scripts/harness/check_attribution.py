@@ -1,4 +1,4 @@
-"""Fail when a commit message or a file credits a tool or a model for the work.
+"""Fail when a commit message or a file credits a tool or a model, other than the one co-author trailer.
 
 A list of names is never complete. The check stops the known forms; the rule itself is in AGENTS.md.
 """
@@ -21,7 +21,10 @@ BOT_ADDRESS = re.compile(r"noreply@(anthropic|openai)\.com", re.I)
 GENERATED = re.compile(rf"generated\s+(with|by)\s+\W*({ALWAYS}|cursor|gemini)\b|\U0001F916", re.I)
 SESSION_LINK = re.compile(r"claude\.ai/code/|chatgpt\.com/codex/", re.I)
 
-# The owner works alone: a commit message carries no co-author or assistant trailer, whoever it names.
+# The one credit allowed: the trailer an AI-assisted commit ends with, per rules/commit.rules.md.
+AI_TRAILER = "Co-Authored-By: Claude <noreply@anthropic.com>"
+SCISSORS = "# ------------------------ >8 ------------------------"
+# Any other co-author or assistant trailer is refused, whoever it names.
 SHARED_CREDIT_TRAILER = re.compile(r"^\s*(co-?authored|assisted|generated|written|created|suggested|helped|pair(ed)?[\w-]*)-by:", re.I | re.M)
 NAMED = re.compile(rf"\b({ALWAYS})|\b{VERSIONED}", re.I)
 CREDITED = re.compile(rf"\b(with|by|using|via|thanks\s+to|help\s+of|assistance\s+of)\s+(the\s+|an?\s+)?({IN_CREDIT})\b")
@@ -41,14 +44,26 @@ IN_ANY_TEXT = [
     (SESSION_LINK, "a session link"),
 ]
 IN_A_MESSAGE = [
-    (SHARED_CREDIT_TRAILER, "a co-author or assistant trailer; the work is the owner's alone"),
+    (SHARED_CREDIT_TRAILER, "a co-author or assistant trailer other than the closing AI trailer"),
     (AI_MADE, "says a model made it"),
     (CREDITED, "credits a tool or a model"),
     (NAMED, "names a tool, a vendor, or a model"),
 ]
 
 
+def without_closing_trailer(message):
+    """Drop the AI trailer when it is the message's last line, so a copy anywhere else is still caught."""
+    # `git commit -v` appends the diff below a scissors line, and git drops everything from that line on.
+    lines = message.split(SCISSORS, 1)[0].splitlines()
+    kept = [i for i, line in enumerate(lines) if line.strip() and not line.startswith("#")]
+    if kept and lines[kept[-1]].strip() == AI_TRAILER:
+        del lines[kept[-1]]
+    return "\n".join(lines)
+
+
 def problems(text, message=False):
+    # A rule document quotes the trailer and a commit command carries it, so outside a message it may appear anywhere.
+    text = without_closing_trailer(text) if message else text.replace(AI_TRAILER, "")
     found = [reason for pattern, reason in IN_ANY_TEXT if pattern.search(text)]
     if message:
         lines = [line for line in text.splitlines() if not line.startswith("#")]
@@ -110,7 +125,7 @@ def main():
     for line in found:
         print(line, file=sys.stderr)
     if found:
-        print("The work is attributed to the owner alone. Remove the credit and try again.", file=sys.stderr)
+        print(f"The only credit allowed is the trailer `{AI_TRAILER}`. Remove the rest and try again.", file=sys.stderr)
     return 1 if found else 0
 
 

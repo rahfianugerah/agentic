@@ -21,7 +21,7 @@ Documentation is written for the reader who arrives with no context, usually the
 - **Documentation lives next to the code it describes**, in the same repository, and changes in the same commit as that code.
 - **No emoji decoration**: no emoji, no shortcode such as `:rocket:`, and no symbol used as one, such as a check mark, a cross, or a star as a bullet. Emphasis is bold, a warning is a callout per [[callout.rules.md]], and a status is a status indicator.
 - **Every output is in English**, per "Language".
-- **The work is attributed only to the owner**, per "Attribution".
+- **The work is attributed to the owner**, and an AI's help only by the commit trailer, per "Attribution".
 
 ## Workflow
 
@@ -74,10 +74,10 @@ Every output is in English: documents, headings, comments, commits, identifiers,
 
 ## Attribution
 
-**The work is attributed only to the owner.** No AI or tool is named as an author, co-author, or generator in a commit message, a pull request, code, a comment, a file header, or a document.
+**The work is attributed to the owner.** The one exception is the AI co-author trailer a commit an AI helped make ends with, per [[commit.rules.md]]. Otherwise, no AI or tool is named as an author, co-author, or generator in a commit message, a pull request, code, a comment, a file header, or a document.
 
 - No "Generated with", "created with", or "written with" line.
-- No co-author trailer naming a tool or a model. A human collaborator's trailer is governed by [[commit.rules.md]].
+- No co-author trailer naming a tool or a model other than that one. A human collaborator's trailer is governed by [[commit.rules.md]].
 - No session link, and no tool-specific marker or watermark in a generated file.
 
 `scripts/harness/check_attribution.py` and the `commit-msg` git hook enforce it.
@@ -271,7 +271,7 @@ A stale document is worse than none, because it is believed.
 - No deviation from a vault standard is written in a project document.
 - The README takes a reader from clone to running with no other source.
 - No real value from an environment or configuration file, and no absolute path to an executable.
-- No AI or tool attribution anywhere; sources of ideas are cited where required.
+- No AI or tool attribution anywhere but the commit trailer; sources of ideas are cited where required.
 - Missing information is marked, not guessed, and nothing contradicts the code.
 
 ## Conflict Resolution
