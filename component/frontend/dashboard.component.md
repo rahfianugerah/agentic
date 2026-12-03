@@ -32,7 +32,21 @@ flowchart TD
 
 ## Built On HeroUI
 
-HeroUI has no charting component, so it is built from Chart.js for the charts, inside HeroUI `Card`s, with HeroUI's `Meter` for a single bounded value and HeroUI's theme variables, per [[uix.component.md]]. The HTML and CSS below are that build: they read only theme variables, so the result follows the light and dark theme with every HeroUI component around it.
+HeroUI v3 has no charting component and no stat tile, so a chart is Chart.js inside a HeroUI `Card`, a stat tile is a `Card` holding a value, and a single bounded value is HeroUI's `Meter`, all on HeroUI's theme variables, per [[uix.component.md]]. HeroUI Pro's chart and KPI components are not part of `@heroui/react` and are never assumed. The build below reads only theme variables, so the result follows the light and dark theme with every HeroUI component around it.
+
+```tsx
+import { Label, Meter } from "@heroui/react";
+
+<Meter aria-label="Storage used" value={68}>
+  <Label>Storage Used</Label>
+  <Meter.Output />
+  <Meter.Track>
+    <Meter.Fill />
+  </Meter.Track>
+</Meter>
+```
+
+`Meter` takes `minValue`, `maxValue`, `formatOptions`, a `size`, and a `color`; a ratio against a limit keeps one hue, and a status color only where the ratio means good or bad.
 
 ## The Library
 
@@ -121,7 +135,7 @@ Before reaching for a chart type at all, check that the answer is a chart:
 | A single ratio against a limit | A meter on one hue | A donut with two slices |
 | More than about seven classes that all matter | A table, or a table beside a chart | More colors |
 
-A KPI does not become more informative by being drawn as a chart. Keep the stat tile and the hero figure as shared classes in the stylesheet, alongside the rest of the component set.
+A KPI does not become more informative by being drawn as a chart. Keep the stat tile and the hero figure as shared components built on `Card`, alongside the rest of the component set.
 
 ## The Categorical Palette
 
@@ -296,6 +310,8 @@ When this standard and [[analytics.rules.md]] disagree about whether a chart may
 7. Existing project conventions
 
 ## Related
+
+HeroUI v3 documentation followed by this file: `/docs/react/components/card`, `/docs/react/components/meter`.
 
 - [[analytics.rules.md]]
 - [[pagination.component.md]]

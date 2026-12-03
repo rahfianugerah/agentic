@@ -16,7 +16,7 @@ tags:
 
 Every project whose navigation uses a sidebar follows this standard. A sidebar is the one surface a user sees on every screen, so it is the same on every screen and in every project that shares this system.
 
-This standard extends [[uix.component.md]]. It does not redefine the token set; every color, radius, and size used here is already defined in that file's `:root` block.
+This standard extends [[uix.component.md]]. It does not redefine the token set; every color, radius, and size used here is a HeroUI theme variable or a project alias defined in that file.
 
 [[dropdown.component.md]] owns the collapsible group itself, including the icon placement rule and the chevron. This file owns everything around it. Read both when working on a sidebar.
 
@@ -33,19 +33,30 @@ flowchart TD
   L --> M
   M --> F["Account footer pinned at the bottom"]
   F --> W{"Below the breakpoint?"}
-  W -->|Yes| DR["Drawer with a backdrop"]
+  W -->|Yes| DR["HeroUI Drawer, placement left"]
 ```
 
 ## Built On HeroUI
 
-HeroUI has no navigation rail, so it is built from HeroUI's `Link`, `Badge`, and `Avatar`, with HeroUI's `Drawer` for the rail below the breakpoint and HeroUI's theme variables, per [[uix.component.md]]. The HTML and CSS below are that build: they read only theme variables, so the result follows the light and dark theme with every HeroUI component around it.
+HeroUI v3 has no navigation rail, no sidebar, and no navbar component. The rail is built from HeroUI's `Link` for each row, `Disclosure` for a group, `Chip` for a count, `Badge` for the pip, `Avatar` for the account, and `Drawer` for the rail below the breakpoint, with Tailwind classes that read HeroUI's theme variables, per [[uix.component.md]]. The result follows the light and dark theme with every HeroUI component around it.
+
+```tsx
+import { Link } from "@heroui/react";
+
+<nav aria-label="Main" className="sticky top-0 hidden h-screen w-[236px] flex-col border-e border-separator bg-surface min-[900px]:flex">
+  <div className="flex-1 overflow-y-auto px-2.5 py-2.5">{/* rows */}</div>
+  <div className="border-t border-separator px-2.5 py-2">{/* account footer */}</div>
+</nav>
+```
+
+A row is a `Link` with `href`; a router's link is styled with `linkVariants()` from `@heroui/styles` instead of wrapping it, as HeroUI's documentation shows. `Link` underlines on hover by default, so a row adds `no-underline`.
 
 ## Anatomy
 
 The sidebar is a column of exactly two parts, under the header bar, in this order:
 
-1. `nav.nav`, which scrolls and takes the remaining height.
-2. `div.navfoot`, pinned at the bottom, holding the account link and the sign-out link.
+1. The scrolling region inside the `nav`, which takes the remaining height.
+2. The footer, pinned at the bottom, holding the account link and the sign-out link.
 
 **The brand is not in the rail.** It is drawn once, in the header bar across the top of the window, per [[header.bar.component.md]]; repeating it here spends the rail's top on a second logo.
 
@@ -55,13 +66,13 @@ The sidebar is a column of exactly two parts, under the header bar, in this orde
 
 There are exactly three kinds of row, and no fourth.
 
-| Row | Class | Carries |
+| Row | Built from | Carries |
 | :- | :- | :- |
-| Flat link | `.nav a` | An icon, a label, and an optional count badge |
-| Group title | `.nav .navparent` | An icon, a label, an optional pip, and a chevron |
-| Group child | `.nav .subnav a` | A label and an optional count badge, and no icon |
+| Flat link | `Link` | An icon, a label, and an optional count |
+| Group title | `Disclosure` trigger `Button` | An icon, a label, an optional pip, and `Disclosure.Indicator` |
+| Group child | `Link` inside `Disclosure.Body` | A label and an optional count, and no icon |
 
-The icon placement rule is fixed by [[dropdown.component.md]]: **the icon belongs to the group title**, and a child inside `.subnav` is text only, because the indent and the `--line2` rail already mark it as a child.
+The icon placement rule is fixed by [[dropdown.component.md]]: **the icon belongs to the group title**, and a child inside `Disclosure.Body` is text only, because the indent and the `border-separator` rail already mark it as a child.
 
 ## Grouping
 
@@ -70,8 +81,8 @@ The icon placement rule is fixed by [[dropdown.component.md]]: **the icon belong
 - Group related features under one collapsible title.
 - A top-level destination that belongs to no group stays a flat link. A dashboard is the usual one.
 - **Do not nest a group inside a group.** The sidebar is two levels: title and child. A third level means the grouping is wrong, not that the sidebar needs another level.
-- **A group title is a label, never a destination.** Clicking it opens or closes the group and navigates nowhere.
-- **Keep a group open when one of its children is the current route**, so a reload does not collapse the section the user is working in.
+- **A group title is a label, never a destination.** It is `Disclosure`'s trigger `Button`, so pressing it opens or closes the group and navigates nowhere, per "Navigation Groups" in [[dropdown.component.md]].
+- **Keep a group open when one of its children is the current route**, so a reload does not collapse the section the user is working in: `isExpanded` starts true for that group.
 - Order groups by how often they are used, not alphabetically.
 
 ## Link States
@@ -82,21 +93,26 @@ A nav link has three states, and each one is carried by **both the icon and the 
 | :- | :- | :- |
 | Rest | none | Label `--ink2`, icon `--ink3` |
 | Hover | none | Both `--accent` |
-| Active | `--accent-soft` | Label `--accent-tua`, icon `--accent` |
+| Active | `--accent-soft` | Label `--accent-soft-foreground`, icon `--accent` |
 
-```css
-.nav a:hover { color: var(--accent); }
-.nav a:hover i { color: var(--accent); }
-.nav .navparent:hover { color: var(--accent); }
-.nav .navparent:hover i { color: var(--accent); }
+```tsx
+<Link
+  href="/reports"
+  aria-current={active ? "page" : undefined}
+  className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-[5px] text-[13.5px] font-medium no-underline max-[900px]:min-h-11
+    ${active ? "bg-accent-soft text-accent-soft-foreground" : "text-muted hover:text-accent"}`}
+>
+  <IconChartBar size={18} className={active ? "text-accent" : "text-muted group-hover:text-accent"} />
+  Reports
+</Link>
 ```
 
-- **Hover moves the icon as well as the label.** The second rule in each pair is not optional: `.nav a i` sets its own color, so it does not inherit the hover color from the row and stays grey without it.
+- **Hover moves the icon as well as the label.** The icon sets its own color, so it does not inherit the hover color from the row and stays grey without the `group-hover` class.
 
 > [!warning]
 > **Hover paints no background.** Only the label and the icon change color. The filled block is reserved for the active row, so at any moment exactly one row in the rail carries a background, and it is always the page the user is on. A rail where the hovered row and the current row are both filled makes the user check the shade to find out where they are.
 
-- Hover uses `--accent` while active uses `--accent-tua`. That difference carries the whole distinction on its own, which is why the two must not be collapsed into one token.
+- Hover uses `--accent` while active uses `--accent-soft-foreground`. That difference carries the whole distinction on its own, which is why the two must not be collapsed into one token.
 - A group title behaves exactly as a flat link on hover, chevron included. The chevron is excluded only in the open state, where it would compete with the title's own emphasis.
 
 > [!note]
@@ -104,35 +120,42 @@ A nav link has three states, and each one is carried by **both the icon and the 
 
 ## Notification Markers
 
-The sidebar carries exactly two markers. Both are `--bad`, and there is no third form.
+The sidebar carries exactly two markers. Both are `danger`, and there is no third form.
 
-| Marker | Class | Sits on | Shows |
+| Marker | Built from | Sits on | Shows |
 | :- | :- | :- | :- |
-| Count badge | `.badge` | A flat link or a group child | A number, capped at `99+` |
-| Pip | `.pip` | A group title, only while the group is closed | Nothing, it is a 7px circle |
+| Count | `Chip` `size="sm"` `color="danger"` `variant="primary"` | A flat link or a group child | A number, capped at `99+` |
+| Pip | `Badge` with no children, inside `Badge.Anchor` | The icon of a group title, only while the group is closed | Nothing, it is a dot |
 
-```css
-.nav a .badge {
-  margin-left: auto; background: var(--bad); color: #fff;
-  font-size: 10px; font-weight: 700; min-width: 18px; height: 18px;
-  border-radius: 999px; display: grid; place-items: center; padding: 0 5px;
-}
-.nav .navparent .pip {
-  margin-left: auto; width: 7px; height: 7px; border-radius: 50%;
-  background: var(--bad); flex: none;
-}
-.nav .navparent .pip + i.chev { margin-left: 8px; }
+```tsx
+import { Badge, Chip } from "@heroui/react";
+
+// Count, at the end of a row
+{count > 0 ? (
+  <Chip size="sm" color="danger" variant="primary" className="ms-auto">
+    {count > 99 ? "99+" : count}
+    <span className="sr-only"> awaiting action</span>
+  </Chip>
+) : null}
+
+// Pip, on the group icon while the group is closed
+<Badge.Anchor>
+  <IconChartBar size={18} />
+  {!open && total > 0 ? <Badge color="danger" size="sm" /> : null}
+</Badge.Anchor>
+{!open && total > 0 ? <span className="sr-only">{total} awaiting action</span> : null}
 ```
 
-- **Never render a badge at zero.** A zero badge is noise: it pulls the eye toward the one menu that needs nothing. The component returns nothing rather than rendering an empty circle.
-- **Cap the number at `99+`**, so a large count cannot widen the badge and push the label out of the row.
-- **The badge is a pill, not a fixed circle.** `min-width: 18px` with `height: 18px` and `border-radius: 999px` makes a one-digit count a circle and lets a three-character `99+` grow sideways without changing height. The radius is written as `999px` rather than as half the height, so the shape stays fully round if the height ever changes; `9px` only looked round because it happened to match this one height.
-- **The pip appears on a group title only while that group is closed**, and only when its children have a non-zero total. Once the group is open the numbers are visible on the children themselves, so the pip would repeat what the user can already see.
-- The marker on a group title is a pip rather than a number on purpose. [[dropdown.component.md]] fixes the title row at exactly two icons, the title icon and the chevron, so the marker here is kept as small as it can be: it says "there is something inside", and the number follows on the child.
-- `margin-left: auto` sits on the pip, and the chevron takes a fixed `8px`. **Two automatic margins would split the free space between them** and leave the pip floating in the middle of the row.
-- **Give every marker an accessible name stating what it counts**, such as "3 awaiting action". [[uix.component.md]] forbids relying on color alone, and a bare red circle says nothing to a screen reader.
+HeroUI's documentation says `Badge` is for a mark positioned on another element, and `Chip` is for a standalone label, so a count at the end of a row is a `Chip` and the pip is a `Badge` dot with `Badge.Anchor`.
 
-The notification bell in [[header.bar.component.md]] uses the same 7px marker with a `1.5px` border in `--surface` so it reads clearly against the icon underneath. Keep the two consistent; this is one marker vocabulary across the project, not two.
+- **Never render a badge at zero.** A zero badge is noise: it pulls the eye toward the one menu that needs nothing. The component returns nothing rather than rendering an empty chip.
+- **Cap the number at `99+`**, so a large count cannot widen the chip and push the label out of the row.
+- **The count is a pill**, which is HeroUI's `Chip` shape; the pill is one of the fixed shapes in [[uix.component.md]], so the 8px maximum does not reach it.
+- **The pip appears on a group title only while that group is closed**, and only when its children have a non-zero total. Once the group is open the numbers are visible on the children themselves, so the pip would repeat what the user can already see.
+- The marker on a group title is a dot rather than a number on purpose. [[dropdown.component.md]] fixes the title row at exactly two icons, the title icon and the chevron, so the marker is kept as small as it can be, and sits on the title icon rather than adding a third element to the row: it says "there is something inside", and the number follows on the child.
+- **Give every marker an accessible name stating what it counts**, such as "3 awaiting action", as the visually hidden text above does. [[uix.component.md]] forbids relying on color alone, and a bare red dot says nothing to a screen reader.
+
+The notification bell in [[header.bar.component.md]] uses the same `Badge` dot. Keep the two consistent; this is one marker vocabulary across the project, not two.
 
 ### Where the Counts Come From
 
@@ -143,11 +166,10 @@ The notification bell in [[header.bar.component.md]] uses the same 7px marker wi
 
 ## Section Labels
 
-`.nav .grp` renders a small uppercase label above a run of rows, for a project with enough groups that they need dividing further.
+A section label renders a small uppercase label above a run of rows, for a project with enough groups that they need dividing further. It is a plain element; HeroUI has no component for it.
 
-```css
-.nav .grp { font-size: 10.5px; font-weight: 600; color: var(--ink3);
-  text-transform: uppercase; letter-spacing: .06em; padding: 10px 10px 4px; }
+```tsx
+<p className="px-2.5 pb-1 pt-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">Operations</p>
 ```
 
 The label is **uppercased in CSS and kept in Title Case in the source**, per the capitalization rule in [[uix.component.md]], so a screen reader and the code both read it normally.
@@ -158,15 +180,9 @@ The rail is compact. A nav row takes `5px` of vertical padding, a subnav row `4p
 
 **Density is the point, not an accident of the numbers.** The sidebar is chrome, not content: every pixel it spends on air is a pixel the page beneath it does not get, and the spacing above a section label repeats for every group and so accumulates down the whole rail.
 
-The one exception is touch. Below the breakpoint every nav row returns to a `44px` minimum height, the same floor [[uix.component.md]] sets for any clickable row, because a 30px target is comfortable for a cursor and not for a thumb.
+The one exception is touch. Below the breakpoint every nav row returns to a `44px` minimum height, the same floor [[uix.component.md]] sets for any clickable row, because a 30px target is comfortable for a cursor and not for a thumb. The row classes carry both: `max-[900px]:min-h-11` applies below 900px, and the compact padding applies at every width.
 
-```css
-@media (max-width: 900px) {
-  .nav a, .nav .navparent, .nav .subnav a { min-height: 44px; }
-}
-```
-
-**Accessibility outranks density.** Never remove that media query to make the mobile rail shorter.
+**Accessibility outranks density.** Never remove the touch height to make the mobile rail shorter.
 
 ## Permission Filtering
 
@@ -179,82 +195,82 @@ The sidebar shows only what the signed-in user may open. **This is presentation,
 
 ## Account Footer
 
-`.navfoot` is pinned below the scrolling nav and holds two rows: the account link with a small avatar, and the sign-out link in `--bad`.
+The footer is pinned below the scrolling region and holds two rows: the account link with a small avatar, and the sign-out link in `danger`.
 
-```css
-.navfoot { padding: 8px 10px; border-top: 1px solid var(--line2); }
-.navfoot-a { display: flex; align-items: center; gap: 10px; padding: 8px 10px;
-  border-radius: var(--r-sm); cursor: pointer; }
-.navfoot-a:hover { background: var(--line2); }
-.navfoot-a.active { background: var(--accent-soft); }
-.navfoot-a .av-sm { width: 30px; height: 30px; border-radius: 50%;
-  background: var(--accent-tua); color: #fff; display: grid; place-items: center;
-  font-weight: 600; font-size: 12px; flex-shrink: 0; }
-.navfoot-a .t { font-size: 13px; font-weight: 600; line-height: 1.2; }
-.navfoot-a .d { font-size: 11px; color: var(--ink3); }
+```tsx
+import { Avatar, Link } from "@heroui/react";
+
+<Link href="/account" className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 no-underline">
+  <Avatar size="sm" color="accent">
+    <Avatar.Fallback>RA</Avatar.Fallback>
+  </Avatar>
+  <span className="flex flex-col leading-tight">
+    <span className="text-[13px] font-semibold">Rahfi Anugerah</span>
+    <span className="text-[11px] text-muted">rahfi</span>
+  </span>
+</Link>
+<Link href="/sign-out" className="px-2.5 py-2 text-[13px] text-danger">Sign Out</Link>
 ```
 
-- **The avatar is the user's initials, at most two letters**, on `--accent-tua`. Never load a photo here.
+- **The avatar is the user's initials, at most two letters**, in `Avatar.Fallback`, with `color="accent"`. Never `Avatar.Image` here, and never load a photo.
 - The footer shows the name and the identity key the project signs in with, per [[login.component.md]].
-- **Sign-out is the only red text in the rail.** It is a text link in `--bad`, not a danger button.
+- **Sign-out is the only red text in the rail.** It is a text `Link` in `text-danger`, not a danger button.
 
 ## Mobile Drawer
 
-Below the breakpoint the rail becomes a drawer over the content.
+Below the breakpoint the rail becomes a drawer over the content: HeroUI's `Drawer`, which draws its own backdrop, slides from the edge, traps focus, and closes on `Escape`. The rail's contents are the same component in both places.
 
-```css
-.app { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
-.sidebar-backdrop { display: none; }
-.menu-btn { display: none; width: 38px; height: 38px; border-radius: var(--r-sm);
-  border: 1px solid var(--line); background: var(--surface); place-items: center;
-  cursor: pointer; color: var(--ink2); }
+```tsx
+import { Button, Drawer, useOverlayState } from "@heroui/react";
+import { IconMenu2 } from "@tabler/icons-react";
 
-@media (max-width: 900px) {
-  .app { grid-template-columns: 1fr; }
-  .sidebar { position: fixed; left: 0; top: 0; z-index: 60; width: 236px;
-    transform: translateX(-100%); transition: transform .24s cubic-bezier(.4,0,.2,1); }
-  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-pop); }
-  .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 55;
-    background: rgba(16,20,30,.42); opacity: 0; pointer-events: none;
-    transition: opacity .24s ease; }
-  .sidebar-backdrop.on { opacity: 1; pointer-events: auto; }
-  .menu-btn { display: grid; }
-}
+const state = useOverlayState();
+
+<Button isIconOnly variant="ghost" aria-label="Open navigation" onPress={state.open} className="min-[900px]:hidden">
+  <IconMenu2 size={18} />
+</Button>
+<Drawer state={state}>
+  <Drawer.Backdrop>
+    <Drawer.Content placement="left">
+      <Drawer.Dialog aria-label="Navigation" className="w-[236px]">
+        <Drawer.Body>{/* the same rows, each Link with onPress={state.close} */}</Drawer.Body>
+      </Drawer.Dialog>
+    </Drawer.Content>
+  </Drawer.Backdrop>
+</Drawer>
 ```
 
-- **Animate `transform`, never `left`.** A transform does not trigger layout on every frame.
-- **The drawer closes when a link inside it is clicked, when the backdrop is clicked, and whenever the route changes.** All three, not one of them.
+- **Never animate `left`.** HeroUI's `Drawer` owns the slide, so the project writes no transition of its own.
+- **The drawer closes when a link inside it is clicked, when the backdrop is clicked, and whenever the route changes.** All three, not one of them. The backdrop is HeroUI's, dismissable by default (`isDismissable`), and the link (`onPress={state.close}` on each `Link`) and the route change call `state.close()`.
 - Scroll the content back to the top on a route change, so a new page does not open halfway down.
-- **The backdrop is a real element with a fade**, not a `body` class. It must be clickable to close.
 - The hamburger lives in the header bar, per [[header.bar.component.md]], and appears only below the breakpoint.
 
-The drawer uses the single 900px breakpoint from [[uix.component.md]]. A project that inherits a different value from an older stylesheet reconciles the two rather than carrying both.
+The drawer uses the single 900px breakpoint from [[uix.component.md]], written as the Tailwind variant `min-[900px]:`. A project that inherits a different value from an older stylesheet reconciles the two rather than carrying both.
 
 ## Sizing Reference
 
-| Element | Property | Value |
+| Part | Property | Value |
 | :- | :- | :- |
-| `.app` | Grid | `236px 1fr` |
-| `.sidebar` | Position, height, border | `sticky`, `100vh`, `1px solid var(--line)` on the right |
-| `.nav` | Padding | `10px 10px`, scrollbar hidden |
-| `.nav a`, `.navparent` | Padding, gap, font, radius | `5px 10px`, `11px`, `500` `13.5px`, `var(--r-sm)` |
-| `.nav a i`, `.navparent i` | Font size, color | `18px`, `var(--ink3)` |
-| `.navparent i.chev` | Font size | `15px` |
-| `.subnav` | Margin, padding, rail | `1px 0 4px 19px`, `padding-left: 14px`, `1px solid var(--line2)` |
-| `.subnav a` | Padding, font, gap | `4px 10px`, `12.7px`, `8px` |
-| `.badge` | Size, radius, font | `min-width: 18px`, `height: 18px`, `999px`, `700` `10px` |
-| `.pip` | Size, radius | `7px` by `7px`, `50%` |
-| `.grp` | Font, padding | `600` `10.5px` uppercase, `10px 10px 4px` |
-| `.navfoot .av-sm` | Size, font | `30px` by `30px`, `600` `12px` |
-| Drawer | Width, breakpoint, transition | `236px`, `900px`, `transform .24s` |
+| Rail | Width, position, border | `236px`, `sticky`, `100vh`, `border-e border-separator` |
+| Scrolling region | Padding | `10px 10px`, scrollbar per [[scrollbar.component.md]] |
+| Flat link, group trigger | Padding, gap, font, radius | `5px 10px`, `11px`, `500` `13.5px`, `rounded-lg` (8px) |
+| Row icon | Size, color | `18px`, `text-muted` |
+| `Disclosure.Indicator` | Size | `15px` |
+| `Disclosure.Body` | Margin, padding, rail | `ms-5`, `ps-3`, `border-s border-separator` |
+| Group child | Padding, font, gap | `4px 10px`, `12.7px`, `8px` |
+| Count `Chip` | Size, variant | `sm`, `primary` `danger` |
+| Pip `Badge` | Size | `sm`, no children |
+| Section label | Font, padding | `600` `10.5px` uppercase, `10px 10px 4px` |
+| Footer `Avatar` | Size, font | `sm`, initials |
+| Drawer | Width, breakpoint | `236px`, `900px` |
 
 ## Accessibility
 
 - **The rail is a `nav` element**, and the current page's link carries `aria-current="page"` in addition to the active style.
-- **A group title is reachable and operable by keyboard.** A real `button` element is preferred, since it gets focus, Enter, and Space for free. Where an anchor is used instead, it needs `role="button"`, a tab index, `aria-expanded`, and a key handler for Enter and Space.
+- **A group title is reachable and operable by keyboard.** It is `Disclosure`'s trigger `Button`, which HeroUI wires to the panel with `aria-expanded`, Enter, and Space.
 - Every marker has an accessible name saying what it counts. A red circle alone communicates nothing without sight.
 - A nav row is at least 44px tall on mobile.
-- **When the drawer opens, move focus into it**, and return focus to the hamburger when it closes. Escape closes it.
+- **When the drawer opens, focus moves into it**, returns to the hamburger when it closes, and Escape closes it. HeroUI's `Drawer` does all three.
 - Never remove the focus ring from a nav row or the hamburger.
 
 ## Do and Do Not
@@ -262,7 +278,7 @@ The drawer uses the single 900px breakpoint from [[uix.component.md]]. A project
 Do:
 
 - Group features into collapsible dropdowns, with the icon on the group title and text-only children.
-- Show a count badge on a leaf row and a pip on a closed group title, both in `--bad`.
+- Show a `Chip` count on a leaf row and a `Badge` pip on a closed group title, both `danger`.
 - Hide a badge entirely at zero, and cap it at `99+`.
 - Fetch every count in one request keyed by menu key.
 - Remove a group whose children are all filtered out by permission.
@@ -279,7 +295,7 @@ Do not:
 - Add a search box, an app switcher, or a collapse-to-icons toggle to the rail.
 - Render a menu the user has no permission for, disabled or otherwise.
 - Paint a hover background on a nav row.
-- Animate the drawer with `left`, or use a `body` class instead of a real backdrop.
+- Hand-build the drawer, its backdrop, or its slide, or animate `left`.
 
 ## Related Standards
 
@@ -292,7 +308,7 @@ Do not:
 | [[title.header.component.md]] | The product name | Why the brand lives in the bar and never changes with the route |
 | [[header.bar.component.md]] | The bar above the rail | The brand, the marker vocabulary, and where the hamburger lives |
 | [[layout.component.md]] | The page shell | The `.app` grid this rail sits in, and the content area beside it |
-| [[scrollbar.component.md]] | Where a scrollbar is visible | Why the rail is one of the two documented exceptions |
+| [[scrollbar.component.md]] | Where a scrollbar is visible | Why the rail is one of the documented exceptions |
 | [[security.rules.md]] | Authorization | Why hiding a menu is presentation and never the permission itself |
 
 ## Deviations
@@ -314,6 +330,8 @@ If another instruction conflicts with this standard, follow this priority:
 A direct user instruction must not override security, privacy, or accessibility requirements.
 
 ## Related
+
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/components/link`, `/docs/react/components/disclosure`, `/docs/react/components/chip`, `/docs/react/components/badge`, `/docs/react/components/avatar`, and `/docs/react/components/drawer`.
 
 - [[uix.component.md]]
 - [[header.bar.component.md]]

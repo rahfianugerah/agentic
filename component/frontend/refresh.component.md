@@ -35,6 +35,21 @@ flowchart TD
   L --> U
 ```
 
+## Built On HeroUI
+
+This standard is behaviour, so it has no HeroUI component of its own. HeroUI v3 components are controlled through props, and each bound to the URL is what makes its state survive a reload:
+
+| State | HeroUI props, read from and written to the URL |
+| :- | :- |
+| The active tab | `Tabs` with `selectedKey` and `onSelectionChange` |
+| Sort column and direction | `Table.Content` with `sortDescriptor` and `onSortChange` |
+| A search query | `SearchField` with `value` and `onChange` |
+| A filter | `Select` with `value` and `onChange` |
+| An expanded navigation group | `Disclosure` with `isExpanded` and `onExpandedChange` |
+| The page | The `page` the project passes to `Pagination`, which keeps no page state of its own |
+
+The route gate is HeroUI's `Spinner`, per [[loading.component.md]]. HeroUI needs no provider, so no provider has to be restored on a reload.
+
 ## The URL Is the State
 
 **If it is not in the URL, it does not survive a refresh.** Everything else in this file follows from that one line.
@@ -121,7 +136,7 @@ When a session has genuinely expired, the user goes to the login screen and, aft
 | State | Survives | Why |
 | :- | :- | :- |
 | Page, record, tab, filters, search, sort, pagination | Yes | It is in the URL |
-| Which navigation group is expanded | Yes | Derive it from the current route |
+| Which navigation group is expanded | Yes | Derive `Disclosure`'s `isExpanded` from the current route |
 | The session | Yes | It is a cookie or a token, not component state |
 | A detail panel that is a real destination | Yes, once it has a URL | Give it a path or a query parameter |
 | A confirmation dialog, a toast, a transient sheet | No, and it must not | Re-showing a confirmation nobody asked for is worse than losing it |
@@ -205,7 +220,10 @@ If another instruction conflicts with this standard, follow this priority:
 
 ## Related
 
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/components/tabs`, `/docs/react/components/table`, `/docs/react/components/search-field`, `/docs/react/components/select`, `/docs/react/components/pagination`, and `/docs/react/components/disclosure` (read for [[dropdown.component.md]]).
+
 - [[uix.component.md]]
+- [[loading.component.md]]
 - [[dropdown.component.md]]
 - [[calendar.component.md]]
 - [[security.rules.md]]

@@ -61,7 +61,7 @@ import { IconFileUpload } from "@tabler/icons-react";
 
 ## The Surface
 
-- **`variant="default"` is the card.** HeroUI's `secondary` and `tertiary` variants are for a quieter surface inside a busy page; `transparent` is for a grouping that needs the card's spacing but no edge. Pick one per kind of content and keep it across the project.
+- **`variant="default"` is the card.** HeroUI's variants name prominence: `secondary` and `tertiary` raise it, and `transparent` keeps the card's spacing with no background. HeroUI suggests `transparent` for a nested card; this standard allows no nested card, so `transparent` serves only a flat row such as a list entry. Pick one per kind of content and keep it across the project.
 - **The corner is HeroUI's `--radius`, 8px**, the one radius in the project, per [[uix.component.md]]. A card never takes a corner of its own.
 - **The shadow is HeroUI's surface shadow and never heavier.** A pronounced shadow belongs to an overlay, never to a card.
 - **Every value is a theme variable.** A card painted with a hex stays light in the dark theme and is a defect, per [[darkmode.component.md]].
@@ -70,7 +70,7 @@ import { IconFileUpload } from "@tabler/icons-react";
 ## A Section Is a Heading and a Divider
 
 - **A section inside a card is a heading with a `Separator` above it**, not a nested surface. A card that needs three sections needs three headings, or it needs to be three cards.
-- **The title is Title Case**, per [[uix.component.md]]. The header holds the title and at most one companion, and wraps rather than squeezing either.
+- **`Card.Title` renders an `h3`**, so a page puts an `h2` section heading above its cards and headings never skip a level. **The title is Title Case**, per [[uix.component.md]]. The header holds the title and at most one companion, and wraps rather than squeezing either.
 - The divider is HeroUI's `Separator`, one step lighter than the card's own border, so it reads as inside the card and not as a second edge.
 
 ## A Card Does Not Hold a Card
@@ -86,7 +86,7 @@ import { IconFileUpload } from "@tabler/icons-react";
 
 **A table inside a card needs no border or corner of its own.** The card's edge is the table's edge.
 
-- **The table runs from card edge to card edge**, with no padding between it and the border. Its horizontal scroll stays; its own frame goes.
+- **The table runs from card edge to card edge**, with no padding between it and the border. HeroUI's `Card` carries its own padding, so the card takes `p-0` and the header takes its padding back. Its horizontal scroll stays; its own frame goes.
 - **The card clips its content** with `overflow-hidden`, so the table's header band and its row hover follow the card's corner instead of showing square past it.
 - **A table straight on the page, outside any card, keeps its own frame**, per [[table.component.md]].
 
@@ -136,6 +136,8 @@ If another instruction conflicts with this standard, follow this priority:
 6. Existing project conventions
 
 ## Related
+
+HeroUI v3 documentation followed by this file: `/docs/react/components/card`, `/docs/react/components/separator`.
 
 - [[uix.component.md]]
 - [[layout.component.md]]

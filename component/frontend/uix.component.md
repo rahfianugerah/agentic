@@ -65,6 +65,20 @@ flowchart TD
   K --> R
 ```
 
+## Install and Import
+
+HeroUI v3 needs React 19 or later and Tailwind CSS v4, and needs no provider component and no Tailwind plugin setup.
+
+```bash
+npm i @heroui/styles @heroui/react
+```
+
+```tsx
+import { Button } from "@heroui/react";
+```
+
+The CSS entry is loaded once by the app, and `tailwindcss` is imported before `@heroui/styles`, as "The Theme Contract" below shows. Every component is a compound component: a part is a property of its root, such as `Card.Header` and `Select.Trigger`, and is never a separate import.
+
 ## HeroUI's Theme Is the Base
 
 **The base is HeroUI's own light and dark themes, set in Google Sans, with every corner at 8px.** Every project starts there, and is already correct before it adds a single color of its own.
@@ -124,15 +138,14 @@ The CSS entry is the whole setup. HeroUI needs no provider:
   --ink3: var(--field-placeholder);
   --line: var(--border);
   --line2: var(--separator);
-  --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
   --accent-tua: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
   --ok: var(--success);
   --warn: var(--warning);
   --bad: var(--danger);
   --info: var(--accent);
-  --ok-soft: color-mix(in oklab, var(--success) 15%, transparent);
-  --warn-soft: color-mix(in oklab, var(--warning) 15%, transparent);
-  --bad-soft: color-mix(in oklab, var(--danger) 15%, transparent);
+  --ok-soft: var(--success-soft);
+  --warn-soft: var(--warning-soft);
+  --bad-soft: var(--danger-soft);
   --ok-tua: color-mix(in oklab, var(--success) 60%, var(--foreground));
   --warn-tua: color-mix(in oklab, var(--warning) 60%, var(--foreground));
   --bad-tua: color-mix(in oklab, var(--danger) 60%, var(--foreground));
@@ -143,7 +156,7 @@ The CSS entry is the whole setup. HeroUI needs no provider:
 }
 ```
 
-`--surface` and `--accent` need no alias: HeroUI already uses those names.
+`--surface`, `--accent`, and `--accent-soft` need no alias: HeroUI already defines those names, and so `--success-soft`, `--warning-soft`, and `--danger-soft`.
 
 Rules:
 
@@ -167,7 +180,7 @@ Every hue in HeroUI, including the accent, follows the same pattern, which is wh
 | :- | :- | :- |
 | Base | `--x` | A solid fill, and text or an icon on `--surface` |
 | Foreground | `--x-foreground` | Text on a solid `--x` fill |
-| Soft | Derived by HeroUI, 15% of `--x` | A tinted background: an active row, a chip, a badge |
+| Soft | `--x-soft`, derived by HeroUI, with `--x-soft-foreground` for the text on it | A tinted background: an active row, a chip, a badge |
 | Hover | Derived by HeroUI | Hover on a solid `--x` fill |
 
 **A bright brand hex is a fill, not a value for text.** When a project brings a palette, each brand hue produces a step that reaches 4.5:1 on the surface, per theme, and that step becomes the base variable. The pure brand hex stays available for fills, gradients, and decorative shapes.
@@ -313,7 +326,7 @@ The project names `--r` and `--r-sm` both resolve to `--radius`, so a companion'
 - **HeroUI's `--radius` and `--field-radius` are both `0.5rem`**, and Tailwind's radius scale is capped at `0.5rem` from `xl` upward, per "The Theme Contract" above. A HeroUI component and a utility class then land on the same corner.
 - **A mark is not a surface, and neither token reaches it.** A color swatch, a legend key, a chart bar, a progress segment, a status dot: anything under about `12px` whose job is to carry a color rather than to contain something. These take `2px` to `4px`, or a full circle.
 
-Fixed values outside the tokens, used only where listed: a full pill (`999px`) for a tag, badge, chip, nav badge, header pill, or scrollbar thumb; `8px 8px 0 0` for a bottom sheet; and `50%` for an avatar, a round icon button, a dot, or a decorative circle. **A pill and a circle keep their shape; the 8px maximum does not reach them**, because neither is a corner radius on a rectangle. Do not introduce any other value.
+Fixed values outside the tokens, used only where listed: a full pill (`999px`) for a tag, badge, chip, nav badge, or header pill; `8px 8px 0 0` for a bottom sheet; and `50%` for an avatar, a round icon button, a dot, or a decorative circle. **A pill and a circle keep their shape; the 8px maximum does not reach them**, because neither is a corner radius on a rectangle. Do not introduce any other value.
 
 > [!warning]
 > A hard-coded pixel radius in a component stylesheet is a defect, even when it happens to equal a token. It is how a second and third curve arrive: each one looks locally reasonable and nothing compares them.
@@ -370,7 +383,7 @@ These apply to every component, including the ones with no companion file.
 - **Use the HeroUI component wherever one exists.** A button, a field, a select, a checkbox, a switch, tabs, a modal, a drawer, a popover, a tooltip, a toast, a table, a card, a skeleton, a spinner, pagination, breadcrumbs, an avatar, a chip: every one comes from `@heroui/react`. Rebuilding one by hand forks its keyboard handling, its focus management, and its accessibility, which is the work HeroUI exists to do.
 - **Look up every prop through the HeroUI MCP server**, per [[stacks.rules.md]]. A remembered API is the one that changed in the last minor version.
 - **Customize through a theme variable first, a `className` second**, and never by wrapping a HeroUI component in a second component that restyles it.
-- **Where HeroUI has no component**, such as the sidebar rail, the header bar, or a chart, build it from HeroUI parts and theme variables, per its companion.
+- **Where HeroUI has no component**, such as the sidebar rail, the header bar, or a chart, build it from HeroUI parts and theme variables, per its companion. A HeroUI Pro component is not part of `@heroui/react`, and is never assumed.
 - **Controls in one row share one HeroUI `size`.** A button, an input, a select, and a date trigger side by side have the same height, with a minimum of 44px on a touch screen.
 - **One primary action per view.** [[button.component.md]] owns HeroUI's seven variants and which one carries it.
 - **Focus is HeroUI's.** Every interactive HeroUI component draws a visible focus ring from `--focus` for keyboard users only. **Never remove it**, never hide it with `outline: none`, and never replace it with a glow.
@@ -392,7 +405,7 @@ These apply to every component, including the ones with no companion file.
 - **A glyph a HeroUI component draws itself is part of that component**, not a second icon set: the select chevron, the search glass, the close mark, the checkbox tick. Leave them. Every icon the project adds is Tabler.
 - **Do not mix two sets**, and do not add a second set for the few glyphs the first is missing. Pick the closest glyph in the set you have.
 - Self-hosting is preferred for a project that must work offline or has a privacy requirement. Keep the same version across projects.
-- **Size every icon 16 to 20px.** A button icon is `16px`, a nav icon is `18px`. A route-gate spinner is the one documented exception, at `28px`, per [[loading.component.md]].
+- **Size every icon 16 to 20px.** A button icon is `16px`, a nav icon is `18px`. A route-gate spinner is the one documented exception, at `Spinner` `size="lg"`, per [[loading.component.md]].
 - **Never an emoji as an icon**, and never an icon as the only carrier of meaning; pair it with a label.
 
 ## The HeroUI Component Map
@@ -402,27 +415,27 @@ Which HeroUI component each area rests on. The companion is the standard; HeroUI
 | Area | Companion | Built on |
 | :- | :- | :- |
 | Buttons | [[button.component.md]] | `Button`, `ButtonGroup`, `CloseButton`, `ToggleButton` |
-| Dropdowns | [[dropdown.component.md]] | `Select`, `Autocomplete` with `SearchField`, `ListBox`, `Dropdown` |
-| Date fields | [[calendar.component.md]] | `DatePicker`, `DateRangePicker`, `Calendar`, `DateField` |
-| Tables | [[table.component.md]] | `Table` |
-| Pagination | [[pagination.component.md]] | `Pagination` |
+| Dropdowns | [[dropdown.component.md]] | `Select`, `Autocomplete` with `SearchField`, `ListBox`, `Dropdown`, `Disclosure` for a sidebar group |
+| Date fields | [[calendar.component.md]] | `DatePicker`, `DateRangePicker`, `Calendar`, `RangeCalendar`, `DateField`, `TimeField` |
+| Tables | [[table.component.md]] | `Table` with `Table.ScrollContainer` and `Table.Footer` |
+| Pagination | [[pagination.component.md]] | `Pagination` in `Table.Footer`, and `Select` for the page size |
 | Cards | [[card.component.md]] | `Card` with `Card.Header`, `Card.Content`, `Card.Footer` |
 | Search and filters | [[search.component.md]] | `SearchField`, `Autocomplete` |
 | Loading | [[loading.component.md]] | `Spinner`, `ProgressBar`, `Button` with `isPending` |
 | Skeletons | [[skeleton.component.md]] | `Skeleton` |
-| Notifications | [[notification.component.md]] | `Toast`, `Badge`, `Popover` |
+| Notifications | [[notification.component.md]] | `Popover`, `Tabs`, `Badge`, `Chip`, `Toast`, `Alert` |
 | Scrollbars | [[scrollbar.component.md]] | `ScrollShadow`, and HeroUI's `--scrollbar-*` variables |
-| Login | [[login.component.md]] | `Card`, `Form`, `TextField`, `Button`, `Alert` |
-| Header bar | [[header.bar.component.md]] | `Toolbar`, `Breadcrumbs`, `Avatar`, `Badge`, `Dropdown` |
-| Page heading | [[header.page.component.md]] | Typography, and `Button` for the page's actions |
-| Sidebar | [[sidebar.component.md]] | No HeroUI rail; built from `Link`, `Disclosure`, `Badge`, `Drawer` |
+| Login | [[login.component.md]] | `Card`, `Form`, `TextField`, `InputGroup`, `Button`, `Alert` |
+| Header bar | [[header.bar.component.md]] | `Toolbar`, `Button`, `Kbd`, `Modal`, `Dropdown`, `Popover`, `Badge`, `Chip` |
+| Page heading | [[header.page.component.md]] | `Typography`, and `Button` for the page's actions |
+| Sidebar | [[sidebar.component.md]] | No HeroUI rail; built from `Link`, `Disclosure`, `Chip`, `Badge`, `Avatar`, `Drawer` |
 | Page shell | [[layout.component.md]] | No HeroUI shell; built from `Surface` and `Separator` |
 | Dashboards | [[dashboard.component.md]] | Chart.js for charts; `Card` and `Meter` around them |
-| Dark mode | [[darkmode.component.md]] | `useTheme` from `@heroui/react` |
-| Motion | [[animation.component.md]] | HeroUI's built-in transitions, plus the shell's |
-| Product name | [[title.header.component.md]] | Text, from one constant |
+| Dark mode | [[darkmode.component.md]] | `useTheme` from `@heroui/react`, and `Dropdown` for the control |
+| Motion | [[animation.component.md]] | HeroUI's built-in transitions, plus the shell's, and `Drawer` |
+| Product name | [[title.header.component.md]] | Text, from one constant, with `Link` and `Chip` |
 | Refresh | [[refresh.component.md]] | Behaviour only; no component |
-| Activity log | [[log.component.md]] | `Table`, `Chip`, `SearchField`, `Select`, `DatePicker` |
+| Activity log | [[log.component.md]] | `Table`, `Pagination`, `Chip`, `SearchField`, `Select`, `DateRangePicker` |
 
 **A HeroUI component with no companion is used as HeroUI ships it**, themed by the variables above: `Alert`, `AlertDialog`, `Accordion`, `Avatar`, `Checkbox`, `CheckboxGroup`, `Chip`, `ColorPicker`, `Drawer`, `InputOTP`, `Kbd`, `Meter`, `Modal`, `NumberField`, `Popover`, `ProgressCircle`, `RadioGroup`, `Separator`, `Slider`, `Switch`, `Tabs`, `TagGroup`, `TextArea`, `TimeField`, `Tooltip`. A companion is written only when a project needs a rule HeroUI does not decide.
 
@@ -439,7 +452,7 @@ Every companion that opens a panel inherits these rules rather than restating th
 ## Accessibility
 
 - Text meets 4.5:1 at normal size and 3:1 at large size. The contrast rules above exist to enforce this.
-- **Never leave an interactive element without a visible focus indicator.** On a text field that is the border turning `--accent`; everywhere else it is `outline: 2px solid var(--accent)` on `:focus-visible`. Removing one without putting the other in its place makes the element unreachable by keyboard in practice.
+- **Never leave an interactive element without a visible focus indicator.** HeroUI draws it from `--focus`, on `:focus-visible` and `[data-focus-visible="true"]`. A custom element built from parts draws the same ring from `--focus`. Removing one without putting the other in its place makes the element unreachable by keyboard in practice.
 - Do not use the muted ink below 12px.
 - A clickable button, nav link, or table row is at least 44px tall on a touch screen.
 - **Never rely on color alone** to communicate a state; pair it with a label or an icon.
@@ -529,6 +542,8 @@ If another instruction conflicts with this standard, follow this priority:
 A direct user instruction must not override security, privacy, or accessibility requirements. If a request conflicts with this standard, tell the user which standard is affected before proceeding.
 
 ## Related
+
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/getting-started/quick-start`, `/docs/react/getting-started/theming`, `/docs/react/getting-started/colors`, `/docs/react/getting-started/dark-mode`, `/docs/react/components/chip`, `/docs/react/components/button`, `/docs/react/components/card`, and the component pages the map above names.
 
 - [[darkmode.component.md]]
 - [[card.component.md]]

@@ -16,7 +16,7 @@ tags:
 
 Every project uses the same login form. Signing in is the one screen every user sees in every product, so it looks and behaves identically everywhere.
 
-**It is built entirely from HeroUI components**: a `Card`, a `Form`, two `TextField`s, an `Alert`, and `Button`s. HeroUI owns the fields, the focus ring, the error wiring, and the pending state. This standard owns what goes on the screen, in what order, and what every message says.
+**It is built entirely from HeroUI components**: a `Card`, a `Form`, two `TextField`s, an `Alert`, and `Button`s, all from `@heroui/react`. HeroUI v3 has no login or auth-screen component, so the screen is composed from these parts. HeroUI owns the fields, the focus ring, the error wiring, and the pressed state. This standard owns what goes on the screen, in what order, and what every message says.
 
 This extends [[uix.component.md]]. Nothing on this screen has its own color, radius, or shadow; it reads HeroUI's theme variables and so follows the light and dark theme like every other screen, per [[darkmode.component.md]].
 
@@ -50,15 +50,17 @@ The form is a single centered card on the page canvas. Build it in this order:
 4. The heading, then one sentence naming what the user is signing into.
 5. A HeroUI `Alert` with `status="danger"`, rendered only when there is something to say.
 6. A `TextField` for the identifier.
-7. A `TextField` for the password, with a show and hide toggle.
+7. A `TextField` for the password, with a show and hide toggle in an `InputGroup.Suffix`.
 8. The submit `Button`, `variant="primary"`, full width.
-9. The single sign-on block, rendered only when one is configured: a divider reading the divider word, then a full width `secondary` button.
+9. The single sign-on block, rendered only when one is configured: a divider (`Separator`) reading the divider word, then a full width `secondary` button.
 10. A centered hint telling the user where to get help.
 
 **Do not add a section this list does not contain.** A login screen has no remember-me box, no social sign-in, no self-service registration, and no marketing copy, because access is granted by the identity source and not by the app.
 
 ```tsx
-import { Alert, Button, Card, FieldError, Form, Input, Label, TextField } from "@heroui/react";
+import {
+  Alert, Button, Card, FieldError, Form, Input, InputGroup, Label, Spinner, TextField,
+} from "@heroui/react";
 import { IconEye, IconEyeOff, IconLogin } from "@tabler/icons-react";
 
 <main className="grid min-h-svh place-items-center bg-background p-6">
@@ -66,23 +68,51 @@ import { IconEye, IconEyeOff, IconLogin } from "@tabler/icons-react";
     <Card.Content>
       <Form onSubmit={signIn} className="flex flex-col gap-4">
         {/* brand row, heading, and one-sentence description */}
-        {error && <Alert status="danger">{error}</Alert>}
+        {error && (
+          <Alert status="danger">
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Description>{error}</Alert.Description>
+            </Alert.Content>
+          </Alert>
+        )}
 
-        <TextField name="userid" isRequired autoComplete="username">
+        <TextField name="userid" isRequired>
           <Label>User ID</Label>
-          <Input placeholder="Example: 0000000" />
+          <Input autoComplete="username" placeholder="Example: 0000000" />
           <FieldError />
         </TextField>
 
-        <TextField name="password" type={shown ? "text" : "password"} isRequired autoComplete="current-password">
+        <TextField name="password" isRequired>
           <Label>Password</Label>
-          <Input placeholder="Enter your password" />
-          {/* toggle: an isIconOnly ghost Button swapping IconEye and IconEyeOff */}
+          <InputGroup>
+            <InputGroup.Input
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              type={shown ? "text" : "password"}
+            />
+            <InputGroup.Suffix className="pe-0">
+              <Button
+                isIconOnly
+                size="sm"
+                variant="ghost"
+                aria-label={shown ? "Hide password" : "Show password"}
+                onPress={() => setShown(!shown)}
+              >
+                {shown ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+              </Button>
+            </InputGroup.Suffix>
+          </InputGroup>
           <FieldError />
         </TextField>
 
         <Button type="submit" variant="primary" fullWidth isPending={busy}>
-          <IconLogin size={16} /> {busy ? "Signing in..." : "Sign In"}
+          {({ isPending }) => (
+            <>
+              {isPending ? <Spinner color="current" size="sm" /> : <IconLogin size={16} />}
+              {isPending ? "Signing in..." : "Sign In"}
+            </>
+          )}
         </Button>
       </Form>
     </Card.Content>
@@ -90,7 +120,7 @@ import { IconEye, IconEyeOff, IconLogin } from "@tabler/icons-react";
 </main>
 ```
 
-The exact anatomy of `TextField`, `Alert`, and `Card` comes from the HeroUI MCP server, per [[stacks.rules.md]]; the order and the content above do not change.
+The exact anatomy of `TextField`, `InputGroup`, `Alert`, and `Card` comes from the HeroUI MCP server, per [[stacks.rules.md]]; the order and the content above do not change. HeroUI's `isPending` stops presses but draws no spinner, so the button's children are a function that renders a `Spinner`, per [[button.component.md]].
 
 ## Icons
 
@@ -128,13 +158,13 @@ Login is by **the identity key and a password against the identity source**, nev
 
 | Field | Rules |
 | :- | :- |
-| Identifier | `type="text"` with `inputmode="numeric"` where the key is numeric, so a mobile keypad opens without losing a leading zero. `autocomplete="username"`. `required`. The placeholder shows a real *shape*, never a real value |
-| Password | `autocomplete="current-password"`. Required. Always with the show and hide toggle |
+| Identifier | `Input` of type `text` with `inputMode="numeric"` where the key is numeric, so a mobile keypad opens without losing a leading zero. `autoComplete="username"`. `isRequired` on the `TextField`. The placeholder shows a real *shape*, never a real value |
+| Password | `autoComplete="current-password"` on `InputGroup.Input`. `isRequired`. Always with the show and hide toggle |
 
-- **Every field is a HeroUI `TextField` with its `Label`**, which links the two. A label that is only visually next to its input is not linked to it.
+- **Every field is a HeroUI `TextField` with its `Label`**, which links the two, and a `FieldError` for its validation message. A label that is only visually next to its input is not linked to it.
 - **Trim the identifier before sending it, and never trim the password.**
 - The password field must have the show and hide toggle. Relying on the browser's own is not a substitute, because it does not exist in every browser.
-- The toggle is a `Button` with `isIconOnly`, never the submit, and its `aria-label` changes with the state.
+- The toggle is a `Button` with `isIconOnly` and `variant="ghost"` inside `InputGroup.Suffix`, never the submit, and its `aria-label` changes with the state.
 - Do not add a field this standard does not list, and do not reorder the two that exist.
 
 ## Copy
@@ -172,16 +202,16 @@ Map every backend error code to one sentence that names the next step. Never pri
 > [!danger]
 > Never reveal which half of the credential was wrong. One message covers both. This is a security requirement, not a copy preference, and it outranks any request to be more helpful here.
 
-- The error is a HeroUI `Alert` above the fields, announced once.
+- The error is a HeroUI `Alert` with `status="danger"` above the fields, announced once. HeroUI's documentation states no role for `Alert`, so the project wraps it in a `role="alert"` region.
 - **Clear the password field after a failed attempt and leave the identifier in place**, so a retype is one field, not two.
-- **A session that expired is a notice, not an error.** Render it in the same slot with `role="status"`, only when there is no real error to show.
+- **A session that expired is a notice, not an error.** Render it in the same slot as an `Alert` with its default or `accent` status inside a `role="status"` region, only when there is no real error to show.
 
 ## Loading
 
 The login screen carries two loading states, both defined in [[loading.component.md]]:
 
 - While the session is being checked on first paint, **the route shows the full page gate, not the form**. This is what stops the form flashing at a user who is already signed in.
-- While a submit is in flight, the submit button carries `isPending` and its label changes. The form stays visible and keeps what the user typed, and the button width does not change.
+- While a submit is in flight, the submit button carries `isPending`, draws a `Spinner` in its children, and its label changes. The form stays visible and keeps what the user typed, and the button width does not change.
 
 ## The Single Sign-On Block
 
@@ -191,7 +221,7 @@ The login screen carries two loading states, both defined in [[loading.component
 - Read the flag from the backend where the project can change it without a rebuild; a build-time variable is acceptable where it cannot. Either way, [[secret.rules.md]] applies: a login URL is configuration, not a secret.
 - **The block is hidden in full, divider included.**
 - Pass the current origin as the return-to value, so the provider can return the user to where they started, and validate that target against an allowlist per [[security.rules.md]].
-- The sign-on button is `variant="secondary"` and full width. It never becomes the primary button, because the credential path is the primary one.
+- The sign-on button is `Button` with `variant="secondary"` and `fullWidth`. It never becomes the primary button, because the credential path is the primary one.
 
 ## Security
 
@@ -206,9 +236,9 @@ These rank above everything else here, and [[auth.rules.md]] and [[security.rule
 
 ## Accessibility
 
-- The card holds a HeroUI `Form`, the submit is `type="submit"`, and Enter submits from either field.
+- The card holds a HeroUI `Form`, the submit is `type="submit"`, and Enter submits from either field. `Form` validates natively by default (`validationBehavior="native"`), and `validationErrors` carries a server-side message to its field.
 - Every input has a linked label. The show and hide toggle carries an `aria-label` stating what it will do next.
-- The error is announced as an alert; the expired-session notice is announced as a status.
+- The error is announced as an alert (`role="alert"` region); the expired-session notice is announced as a status.
 - **Never remove HeroUI's focus ring**, on a field, a button, or the toggle.
 - The submit button is at least 44px tall on mobile.
 - The logo `img` has an empty `alt`, because the product name sits next to it in text and would otherwise be announced twice.
@@ -234,7 +264,8 @@ These rank above everything else here, and [[auth.rules.md]] and [[security.rule
 | Document | Owns | Read it for |
 | :- | :- | :- |
 | [[uix.component.md]] | The tokens, typography, spacing, shape, and elevation | Any value this file names but does not define, and any work outside the sign-in screen |
-| [[button.component.md]] | HeroUI's seven variants | The primary button this screen stretches to full width |
+| [[button.component.md]] | HeroUI's seven variants | The primary button this screen stretches to full width, and its `Spinner` |
+| [[card.component.md]] | The card | The one-level card this screen uses |
 | [[loading.component.md]] | The route gate and the button loading state | The two waits this screen carries |
 | [[auth.rules.md]] | The identity key, the token, and the cookie | Why the session is an `HttpOnly` cookie and never browser storage |
 | [[security.rules.md]] | Rate limiting, audit, and what a response may not reveal | Why every credential failure reads the same |
@@ -260,7 +291,10 @@ A direct user instruction must not override security, privacy, or accessibility 
 
 ## Related
 
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/components/card`, `/docs/react/components/form`, `/docs/react/components/text-field`, `/docs/react/components/input-group`, `/docs/react/components/alert`, `/docs/react/components/button`, and `/docs/react/components/spinner`. `Separator` is named from the component list, and its page was not read for this file.
+
 - [[uix.component.md]]
+- [[card.component.md]]
 - [[button.component.md]]
 - [[loading.component.md]]
 - [[auth.rules.md]]

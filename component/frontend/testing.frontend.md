@@ -60,7 +60,7 @@ export default defineConfig({
 });
 ```
 
-Both projects exist because every screen renders in both themes, per [[darkmode.component.md]], and a contrast or visibility bug usually lives in only one of them.
+Both projects exist because every screen renders in both themes, per [[darkmode.component.md]], and a contrast or visibility bug usually lives in only one of them. The `colorScheme` emulation reaches HeroUI through `useTheme("system")`, which resolves `"system"` from `prefers-color-scheme`, so a spec starts with no stored theme choice; a spec of the theme control itself picks a theme through the control.
 
 ## Selectors Come From `data-testid`
 
@@ -79,7 +79,10 @@ test("a wrong password shows the generic error", async ({ page }) => {
 });
 ```
 
-- Where no test ID exists yet, `getByRole` with the accessible name is the fallback, and the missing ID goes in the QA report to the frontend-engineer.
+- **A HeroUI part takes the attribute like any element**: HeroUI's own documentation passes a `data-*` attribute to `Table` and `Drawer.Content` (`data-scrollbar`), so `<Button data-testid="login-submit">` is the form. A part whose root does not carry it is reported, not worked around with a class selector.
+- **A field's test ID goes on its `Input`**, the element a spec fills, and not on `TextField`, which is the wrapper: `<Input data-testid="login-username" />`. A table row is found by its `id` and its cells by role, since `Table.Row` has a key and `Table.Cell` has no ID of its own.
+- Where no test ID exists yet, `getByRole` with the accessible name is the fallback, and the missing ID goes in the QA report to the frontend-engineer. HeroUI's controls are React Aria's, so a button, a tab, a menu item, and a dialog already carry their ARIA roles and names.
+- **A toast is found by its text or its landmark region**, never by a position: HeroUI renders each as an `alertdialog` inside a labelled region, and a toast leaves after its `timeout` (4 seconds by default), so a spec asserts on it at once.
 - **No real account and no real personal data in a spec.** Use a placeholder such as `user-0001`, per [[data.rules.md]]. A login the tests need comes from repository secrets the CTO sets.
 
 ## Running It
@@ -140,6 +143,8 @@ jobs:
 - The budgets in [[performance.frontend.md]] hold on staging.
 
 ## Related
+
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/getting-started/dark-mode`, `/docs/react/getting-started/theming` (its Scrollbars section), `/docs/react/components/table`, `/docs/react/components/drawer`, `/docs/react/components/toast`, and `/docs/react/components/text-field`.
 
 - [[performance.frontend.md]]
 - [[testing.backend.md]]

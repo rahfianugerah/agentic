@@ -16,7 +16,7 @@ tags:
 
 A slow page is a broken page for the person on a phone and a weak connection, and that person is the one nobody tests with. These budgets make the speed checkable, and the rest of this file is how a Vite and React build on HeroUI meets them.
 
-The stack is in [[stacks.rules.md]]: React 19 on Vite, TypeScript, HeroUI 3 on Tailwind CSS v4, TanStack Query, Google Sans, and a static bundle served by `nginx` on Cloud Run.
+The stack is in [[stacks.rules.md]]: React 19 on Vite, TypeScript, HeroUI 3 (`@heroui/react` with `@heroui/styles`) on Tailwind CSS v4, TanStack Query, Google Sans, and a static bundle served by `nginx` on Cloud Run.
 
 ## Workflow
 
@@ -83,8 +83,8 @@ location / {
 const Orders = lazy(() => import("./pages/Orders"));
 ```
 
-- **Nothing blocks rendering.** Vite's entry is a module script, deferred by default. A third-party script carries `defer` or `async`.
-- **No inline `<script>` snippets.** They also break the CSP in [[security.rules.md]].
+- **Nothing blocks rendering, except the one theme file below.** Vite's entry is a module script, deferred by default. A third-party script carries `defer` or `async`.
+- **No inline `<script>` snippets.** They also break the CSP in [[security.rules.md]]. The one allowed render-blocking script is the same-origin theme file in `<head>`, a few lines that set the theme before the first paint, per [[darkmode.component.md]]; it is a file, so it passes `script-src 'self'`.
 - **Weigh a dependency before adding it** on Bundlephobia, and keep dependencies current with `npm outdated`.
 - **Profile a slow interaction** in the Chrome DevTools Performance panel and the React Profiler before changing code.
 - **A service worker only where [[pwa.rules.md]] calls for one.**
@@ -92,7 +92,7 @@ const Orders = lazy(() => import("./pages/Orders"));
 ## CSS
 
 - **Tailwind CSS v4 emits only the utilities the code uses**, and Vite minifies the result. Never ship a hand-written stylesheet beside it that duplicates it.
-- **One CSS entry**, importing `tailwindcss` then `@heroui/styles`, per [[uix.component.md]], so the build ships one file.
+- **One CSS entry**, importing `tailwindcss` then `@heroui/styles`, per [[uix.component.md]], so the build ships one file. That full import is the one HeroUI's documentation recommends. Where Lighthouse shows the stylesheet over budget, HeroUI documents a selective import instead: `@heroui/styles/base`, the theme files, and then `@heroui/styles/components/button.css` and the other component files the app uses, each in its own `@layer`, per its Theming page. Measure the saving before taking the extra maintenance.
 - **No inline `style` attribute** for anything a token or a utility covers.
 - **Critical CSS is measured before it is inlined.** One small Tailwind file rarely blocks long enough to earn a plugin; add one only when Lighthouse names render-blocking CSS.
 - **Simple selectors.** A utility is one class; a custom selector nested three deep is a smell.
@@ -141,9 +141,11 @@ const Orders = lazy(() => import("./pages/Orders"));
 - Lighthouse on staging shows the page weight, Largest Contentful Paint, and time to first byte inside the budgets.
 - Every image has a width and a height, every offscreen one is lazy, and none is Base64.
 - Hashed assets are cached for a year, `index.html` is not cached, and every text response is compressed.
-- No inline script and no inline style.
+- No inline script and no inline style. The same-origin theme file in `<head>` is the only render-blocking script.
 
 ## Related
+
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/getting-started/quick-start` and `/docs/react/getting-started/theming` (its Import Strategies section).
 
 - [[testing.frontend.md]]
 - [[uix.component.md]]

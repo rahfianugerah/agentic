@@ -37,7 +37,7 @@ flowchart TD
 
 ## Built On HeroUI
 
-HeroUI has no page shell, so it is built from plain layout around HeroUI's `Surface` and `Separator` and HeroUI's theme variables, per [[uix.component.md]]. The HTML and CSS below are that build: they read only theme variables, so the result follows the light and dark theme with every HeroUI component around it.
+HeroUI v3 has no page shell, so it is plain layout on HeroUI's theme variables, per [[uix.component.md]]. A block that needs a surface of its own is a `Card` or a `Surface`, and a divider is a `Separator`. The markup below is that build: it reads only theme classes such as `bg-background`, so the result follows the light and dark theme with every HeroUI component around it.
 
 ## The Page Shell
 
@@ -129,6 +129,8 @@ If another instruction conflicts with this standard, follow this priority:
 A direct user instruction must not override security, privacy, or accessibility requirements.
 
 ## Related
+
+HeroUI v3 documentation followed by this file: `/docs/react/components/surface`, `/docs/react/components/separator`, `/docs/react/getting-started/theming`.
 
 - [[uix.component.md]]
 - [[sidebar.component.md]]

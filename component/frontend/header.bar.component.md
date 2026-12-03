@@ -35,15 +35,17 @@ flowchart LR
 
 ## Built On HeroUI
 
-HeroUI has no header bar, so it is built from HeroUI parts and theme variables:
+HeroUI v3 has no header bar and no command palette, so both are built from HeroUI parts and theme variables:
 
 | Slot | HeroUI component |
 | :- | :- |
+| Bar | A plain `header` element, with the tools in a `Toolbar` |
 | Hamburger | `Button`, `isIconOnly`, `variant="ghost"` |
 | Jump-to search trigger | `Button` styled as a field, with a `Kbd` hint |
-| Jump-to palette | `Modal` holding an `Autocomplete`-style list, per [[dropdown.component.md]] |
+| Jump-to palette | `Modal` holding a `SearchField` and a `ListBox` of the filtered pages, per [[dropdown.component.md]] |
 | Theme control | `Button`, `isIconOnly`, opening a `Dropdown` |
 | Bell | `Button`, `isIconOnly`, with a `Badge` dot, opening a `Popover` |
+| Environment marker | `Chip`, `color="warning"` |
 
 Exact props come from the HeroUI MCP server, per [[stacks.rules.md]].
 
@@ -65,9 +67,11 @@ The bar is a single row of exactly six slots, in this order:
   </Button>
   <Brand />
   <div className="flex-1" />
-  <JumpTo />
-  <ThemeControl />
-  <Bell />
+  <Toolbar aria-label="Header tools" className="flex items-center gap-3">
+    <JumpTo />
+    <ThemeControl />
+    <Bell />
+  </Toolbar>
 </header>
 ```
 
@@ -85,7 +89,7 @@ The brand is the 30px logo and the product name. **It is the only place the bran
 - **The brand names the product, never the page.** It reads the product name from one constant and says the same thing on every route, per [[title.header.component.md]]. The name never comes from an environment variable.
 - **The brand is a link to the default route**, with the product name as its accessible name.
 - **The logo carries a dark variant** where the mark would vanish on a dark canvas, per [[darkmode.component.md]].
-- **Outside production, a warning `Chip` beside the name reads the environment**, per [[title.header.component.md]]. Production carries no chip at all, so an absent chip means real data.
+- **Outside production, a `Chip` with `color="warning"` beside the name reads the environment**, per [[title.header.component.md]]. Production carries no chip at all, so an absent chip means real data.
 - Below the breakpoint the name is hidden and the logo stays.
 
 ## The Jump-To Search
@@ -94,7 +98,7 @@ Every bar carries a search trigger that looks like a field and opens a palette f
 
 - **It is navigation, not a list search.** It finds pages the rail already offers, never a second inventory, so [[search.component.md]] does not govern it. A search over records belongs on the page that lists them.
 - **The palette uses the same smart search as a dropdown**, per [[dropdown.component.md]]: case and accent insensitive, every word in any order, the obvious match first.
-- **The trigger shows the shortcut** as a HeroUI `Kbd`, so the shortcut is discoverable without a help page.
+- **The trigger shows the shortcut** as a HeroUI `Kbd`, so the shortcut is discoverable without a help page: `<Kbd><Kbd.Abbr keyValue="ctrl" /><Kbd.Content>K</Kbd.Content></Kbd>`.
 - Below the breakpoint the trigger collapses to an icon-only button; the palette itself is unchanged.
 
 ## The Theme Control
@@ -102,16 +106,62 @@ Every bar carries a search trigger that looks like a field and opens a palette f
 Every bar carries the theme control, between the search and the bell. **It is the one place the theme is changed**, per [[darkmode.component.md]].
 
 - **An icon-only `Button` that opens a `Dropdown` with three items: Light, Dark, and System.** The icon shows the theme in use: a sun, a moon, or a monitor for System.
-- **The accessible name is `Theme`**, and the selected item carries HeroUI's selection indicator, so the choice is never read from the icon alone.
-- **It calls HeroUI's `useTheme` and nothing else.** The storage, the class on `<html>`, and the no-flash script belong to [[darkmode.component.md]].
+- **The accessible name is `Theme`**, and the selected item carries `Dropdown.ItemIndicator`, so the choice is never read from the icon alone.
+- **It calls the project's `useAppTheme` and nothing else, never HeroUI's `useTheme` directly**, so the choice is stored under the key the no-flash file reads. The storage, the class on `<html>`, and the no-flash file belong to [[darkmode.component.md]].
+
+```tsx
+import { Button, Dropdown, Label } from "@heroui/react";
+import { useAppTheme } from "./theme";
+import { IconSun } from "@tabler/icons-react";
+
+type Choice = "light" | "dark" | "system";
+
+export function ThemeControl() {
+  const { theme, setTheme } = useAppTheme();
+  return (
+    <Dropdown>
+      <Button isIconOnly variant="ghost" aria-label="Theme"><IconSun size={20} /></Button>
+      <Dropdown.Popover>
+        <Dropdown.Menu
+          selectionMode="single"
+          selectedKeys={[theme]}
+          onSelectionChange={(keys) => setTheme([...keys][0] as Choice)}
+        >
+          {(["light", "dark", "system"] as const).map((choice) => (
+            <Dropdown.Item key={choice} id={choice} textValue={choice}>
+              <Label>{choice === "light" ? "Light" : choice === "dark" ? "Dark" : "System"}</Label>
+              <Dropdown.ItemIndicator />
+            </Dropdown.Item>
+          ))}
+        </Dropdown.Menu>
+      </Dropdown.Popover>
+    </Dropdown>
+  );
+}
+```
 - One control, in one place. There is no second theme control in a settings page or in the rail.
 
 ## The Notification Bell
 
 The bell opens the notification panel, per [[notification.component.md]].
 
-- **The marker is a dot, never a number.** A `7px` danger dot, the same marker vocabulary [[sidebar.component.md]] defines. A count belongs on the rail row that leads to the thing being counted.
+- **The marker is a dot, never a number.** A `Badge` with no children renders as a dot, in `color="danger"` and `size="sm"`, anchored to the button with `Badge.Anchor`; it is the same marker vocabulary [[sidebar.component.md]] defines. A count belongs on the rail row that leads to the thing being counted.
 - **Render the dot only when the unread count is above zero.** There is no empty-circle state.
+
+```tsx
+import { Badge, Button, Popover } from "@heroui/react";
+import { IconBell } from "@tabler/icons-react";
+
+<Badge.Anchor>
+  <Popover>
+    <Button isIconOnly variant="ghost" aria-label={`Notifications, ${unread} unread`}><IconBell size={20} /></Button>
+    <Popover.Content>
+      <Popover.Dialog>{/* the panel, per notification.component.md */}</Popover.Dialog>
+    </Popover.Content>
+  </Popover>
+  {unread > 0 ? <Badge color="danger" size="sm" /> : null}
+</Badge.Anchor>
+```
 - **The accessible name states the count**, such as `Notifications, 3 unread`, because a red circle says nothing to a screen reader.
 - **The count is fetched once a minute and when the window regains focus.** A failed fetch leaves the bell silent rather than showing an error in the bar; the panel reports failures, because the user opened it on purpose.
 - **When the unread count rises, the dot pulses once**, per [[animation.component.md]], and never again until it rises again.
@@ -134,7 +184,7 @@ The bar uses the single breakpoint from [[uix.component.md]] and adds none of it
 | Product name | `600`, `14px` |
 | Search trigger | `34px` tall, `220px` wide above the breakpoint |
 | Icon buttons | HeroUI `size="md"`, with a `20px` icon |
-| Bell dot | `7px`, danger |
+| Bell dot | `Badge` `size="sm"`, `color="danger"` |
 | Stacking | Below the rail drawer and its backdrop, so an open drawer covers the bar |
 
 ## Accessibility
@@ -154,7 +204,7 @@ The bar uses the single breakpoint from [[uix.component.md]] and adds none of it
 | Name the product, from one constant | Put a page title, a breadcrumb, or an `h1` in the bar |
 | Offer jump-to search with a shortcut shown as a `Kbd` | Turn the bar's search into a record search |
 | Offer Light, Dark, and System in one theme control | Add a second theme control anywhere else |
-| Mark unread with the `7px` danger dot, only above zero | Show a count on the bell, or an empty dot |
+| Mark unread with the small danger `Badge` dot, only above zero | Show a count on the bell, or an empty dot |
 | Put the account in the rail footer | Add an account block or sign-out to the bar |
 | Keep one row at every width | Let the bar wrap or grow past 60px |
 
@@ -187,6 +237,8 @@ If another instruction conflicts with this standard, follow this priority:
 7. Existing project conventions
 
 ## Related
+
+HeroUI v3 documentation followed by this file: `/docs/react/components/toolbar`, `/docs/react/components/button`, `/docs/react/components/kbd`, `/docs/react/components/modal`, `/docs/react/components/dropdown`, `/docs/react/components/popover`, `/docs/react/components/badge`, `/docs/react/components/chip`, `/docs/react/getting-started/dark-mode`.
 
 - [[uix.component.md]]
 - [[layout.component.md]]

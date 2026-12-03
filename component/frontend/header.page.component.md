@@ -18,7 +18,7 @@ tags:
 
 The header bar above the rail and the content is a different thing with its own standard, [[header.bar.component.md]]. The bar carries no title of any kind, so **everything that names or acts on the current page belongs here, and never in the bar.**
 
-This extends [[uix.component.md]]. Its actions are HeroUI `Button`s, per [[button.component.md]]; its title and description are plain text in Google Sans.
+This extends [[uix.component.md]]. Its actions are HeroUI `Button`s, per [[button.component.md]]; its title and description are plain text in Google Sans. **HeroUI's `Typography` is not used for the title**: its `h1` type is a 36px display size, larger than the 20px page title below, and the component takes no size of its own, so the `h1` is a plain element on the type scale in [[uix.component.md]].
 
 ## Workflow
 
@@ -133,6 +133,8 @@ If another instruction conflicts with this standard, follow this priority:
 6. Existing project conventions
 
 ## Related
+
+HeroUI v3 documentation followed by this file: `/docs/react/components/button`, `/docs/react/components/typography`, `/docs/react/components/alert`. The `alert` page was named from the component list and not read for this file.
 
 - [[uix.component.md]]
 - [[header.bar.component.md]]

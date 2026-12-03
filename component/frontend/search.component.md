@@ -38,7 +38,7 @@ flowchart TD
 
 ## Built On HeroUI
 
-This is HeroUI's `SearchField`, and `Autocomplete` for a search that picks a value, per [[dropdown.component.md]]. HeroUI owns the markup, the keyboard handling, the focus ring, and the accessibility; this standard owns the decisions HeroUI leaves to the project. Exact props come from the HeroUI MCP server, per [[stacks.rules.md]].
+This is HeroUI's `SearchField` (`SearchField.Group`, `SearchField.SearchIcon`, `SearchField.Input`, and `SearchField.ClearButton`, with `Label`, `Description`, and `FieldError`), and `Autocomplete` for a search that picks a value, per [[dropdown.component.md]]. HeroUI owns the markup, the keyboard handling, the focus ring, and the accessibility; this standard owns the decisions HeroUI leaves to the project. Exact props come from the HeroUI MCP server, per [[stacks.rules.md]].
 
 **HeroUI's appearance is the default.** Where this file shows HTML or CSS, read it for the behaviour, the content, and the measurements to check against. Where HeroUI's own rendering differs in appearance, HeroUI's wins; every rule here about behaviour, content, and accessibility still applies.
 
@@ -217,14 +217,27 @@ CREATE INDEX documents_search_fon_idx  ON documents USING gin (search_fon gin_tr
 
 ## The Search Box
 
-```css
-.search { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 9px;
-  border: 1px solid var(--line); border-radius: var(--r-sm); padding: 9px 13px; background: var(--surface); }
-.search input { border: none; outline: none; flex: 1; font-size: 13.5px;
-  font-family: inherit; background: transparent; }
-.search i { color: var(--ink3); }
+```tsx
+import { Description, FieldError, Label, SearchField } from "@heroui/react";
+
+<SearchField
+  aria-label="Search documents"
+  value={query}
+  onChange={setQuery}
+  onClear={() => setQuery("")}
+  onSubmit={(value) => runNow(value)}
+>
+  <SearchField.Group>
+    <SearchField.SearchIcon />
+    <SearchField.Input placeholder="Search by title or party" />
+    <SearchField.ClearButton />
+  </SearchField.Group>
+</SearchField>
 ```
 
+- **The field is HeroUI's `SearchField`**: its group, its search glass, its clear button, and its `--field-radius`, which is `8px` per [[uix.component.md]]. A visible `Label` is preferred; a field with none carries an `aria-label`, because the placeholder is a hint and never the name. `Description` and `FieldError` (with `isInvalid`) carry a hint and a validation message, such as the 2-character floor from Stage 0.
+- `onChange` receives the string, `onSubmit` fires on Enter, and `onClear` fires when the clear button is pressed. The debounce below sits between `onChange` and the request; `onSubmit` sends at once.
+- `variant="secondary"` is the lower-emphasis form for a field inside a `Surface`, and `fullWidth` fills the toolbar's slot.
 - **Debounce input by 300ms.** Do not send a request per keystroke.
 - **Cancel the in-flight request when a newer one is sent**, so a slow early response cannot overwrite a fast later one.
 - Show the loading state per [[loading.component.md]]. A search that is running is an inline section load, not a route gate; the list stays visible.
@@ -280,6 +293,7 @@ Do not:
 | Document | Owns | Read it for |
 | :- | :- | :- |
 | [[uix.component.md]] | The tokens and the shared component rules | The search box, the empty state, and the control sizing |
+| [[dropdown.component.md]] | `Autocomplete`, for a search that picks a value | Why the same ladder runs on the server behind it |
 | [[table.component.md]] | The table the results land in | Why the table renders exactly what it was given |
 | [[pagination.component.md]] | Paging over the result | Why filtering and paging happen in the same request |
 | [[calendar.component.md]] | Date fields | A date range used as a filter |
@@ -309,7 +323,10 @@ A direct user instruction must not override security, privacy, or accessibility 
 
 ## Related
 
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/components/search-field` and `/docs/react/components/autocomplete`.
+
 - [[uix.component.md]]
+- [[dropdown.component.md]]
 - [[table.component.md]]
 - [[pagination.component.md]]
 - [[calendar.component.md]]

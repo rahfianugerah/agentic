@@ -25,19 +25,19 @@ This standard owns only what changes when the theme flips. The variables themsel
 
 ```mermaid
 flowchart TD
-  L["Page load"] --> S["Inline head script reads heroui-theme"]
+  L["Page load"] --> S["Blocking same-origin theme file in head reads the stored theme"]
   S --> Q{"Light, Dark, or System?"}
   Q -->|System| M["Resolve from prefers-color-scheme"]
   Q -->|Light or Dark| C["Set the class and data-theme on html before the first paint"]
   M --> C
   C --> V["Every component reads HeroUI theme variables"]
-  T["Theme control in the header bar"] --> U["useTheme writes heroui-theme"]
+  T["Theme control in the header bar"] --> U["useAppTheme stores the choice"]
   U --> C
 ```
 
 ## How the Switch Works
 
-HeroUI applies a theme from the root element. It responds to a class and to a `data-theme` attribute, and HeroUI's own controller sets both:
+HeroUI applies a theme from the root element. Its built-in themes respond to the `.light` and `.dark` classes and to `data-theme="light"` and `data-theme="dark"`, and HeroUI's own controller sets both. If a project sets both by hand, it keeps them in sync:
 
 ```html
 <html lang="en" class="dark" data-theme="dark">
@@ -54,9 +54,9 @@ HeroUI applies a theme from the root element. It responds to a class and to a `d
 | App | Controller |
 | :- | :- |
 | A Vite or other plain React app, the default stack | `useTheme("system")` from `@heroui/react` |
-| A Next.js app, only where one is justified | `next-themes`, with `attribute="class"` |
+| A Next.js app, only where one is justified | `next-themes`, with `attribute="class"` and `suppressHydrationWarning` on `<html>` |
 
-HeroUI's `useTheme` stores the choice in `localStorage` under the key `heroui-theme`, resolves `"system"` from the operating system's preference, and writes both the class and `data-theme` to `<html>`.
+HeroUI's `useTheme` stores the choice in `localStorage`, resolves `"system"` from the operating system's preference, and applies both the class and `data-theme` to `<html>`. It returns `theme`, `resolvedTheme`, and `setTheme`. A custom theme written with `data-theme` selectors makes `next-themes` use `attribute="data-theme"` and a `themes` list that still holds `"light"` and `"dark"`.
 
 **Three choices, and System is the default:**
 
@@ -68,23 +68,53 @@ The theme is a per-viewer display preference. Keeping it in browser storage does
 
 ## No Flash on Load
 
-`useTheme` runs after React mounts, so on its own the first paint is light and a dark-mode viewer sees a white flash on every load. **An inline script in `index.html` sets the theme before the first paint**, reading the same key the hook writes:
+`useTheme` runs after React mounts, so on its own the first paint is light and a dark-mode viewer sees a white flash on every load. **A small same-origin file, loaded synchronously from `<head>`, sets the theme before the first paint.** It is a file and not an inline script, so it passes a CSP of `script-src 'self'` with no `unsafe-inline`, per [[security.rules.md]]:
 
 ```html
-<script>
-  (() => {
-    const saved = localStorage.getItem("heroui-theme") ?? "system";
-    const dark = saved === "dark" || (saved === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-    const theme = dark ? "dark" : "light";
-    document.documentElement.classList.add(theme);
-    document.documentElement.setAttribute("data-theme", theme);
-  })();
-</script>
+<head>
+  <script src="/theme-init.js"></script>
+  <!-- stylesheets and the rest of the head follow -->
+</head>
 ```
 
-- **It goes in `<head>`, inline, before any stylesheet.** An external file or a deferred script runs after the paint it was meant to prevent.
-- **It reads `heroui-theme` and nothing else.** A second key is a second source of truth, and the two disagree on the first visit after a change.
-- If a project ever changes the controller, it changes this script in the same commit.
+```js
+// public/theme-init.js: Vite serves public/ as-is, so the file stays same-origin and unbundled
+(() => {
+  const KEY = "app-theme"; // the project's own key, the same string as THEME_KEY in the wrapper below
+  let saved = "system";
+  try { saved = localStorage.getItem(KEY) ?? "system"; } catch {}
+  const dark = saved === "dark" || (saved === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const theme = dark ? "dark" : "light";
+  document.documentElement.classList.add(theme);
+  document.documentElement.setAttribute("data-theme", theme);
+})();
+```
+
+- **It has no `defer` and no `async`, and it sits in `<head>` before any stylesheet.** A classic script without either attribute blocks parsing until it has run, so the class is on `<html>` before the first paint. It is the one render-blocking script, per [[performance.frontend.md]]; keep it to these lines.
+- **The project owns the storage key.** The HeroUI documentation says `useTheme` stores the choice in `localStorage` but names no key, and `useTheme` is not among the components the documentation server returns source for, so the key is <code style="color: yellow">Needs Confirmation</code> and a hard-coded guess would silently stop working the day the hook changes. The init file therefore reads a key the project sets, and a thin wrapper writes the same key:
+
+```tsx
+import { useEffect } from "react";
+import { useTheme } from "@heroui/react";
+
+export const THEME_KEY = "app-theme"; // the same string as KEY in public/theme-init.js
+
+function readSaved() {
+  try { return localStorage.getItem(THEME_KEY); } catch { return null; } // storage blocked: fall back to the system theme
+}
+
+export function useAppTheme() {
+  const saved = readSaved();
+  const { theme, resolvedTheme, setTheme } = useTheme(saved === "light" || saved === "dark" ? saved : "system");
+  useEffect(() => {
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked: the choice lasts this visit only */ }
+  }, [theme]);
+  return { theme, resolvedTheme, setTheme };
+}
+```
+
+- **The header bar's theme control calls `useAppTheme`, never `useTheme` directly.** The wrapper is the one place that writes `THEME_KEY`, so the init file and the controller share one source of truth. Once a project confirms the hook's own key in the installed `@heroui/react` source, it may read that key in the init file and drop the wrapper's write.
+- If a project ever changes the controller, it changes the init file and the wrapper in the same commit.
 
 ## One Mechanism, Never Per-Element Variants
 
@@ -161,7 +191,7 @@ Every contrast rule in [[uix.component.md]] applies in both themes, measured aga
 **One theme control, in the header bar**, per [[header.bar.component.md]]. It offers Light, Dark, and System, and changes the theme at once with no reload.
 
 - One control in one place. Not a second one in a settings page, the account page, or the footer.
-- It is a HeroUI component, a menu or a segmented group, with an accessible name such as `Theme`.
+- It is a HeroUI component, a `Dropdown` menu or a group of `Button`s, with an accessible name such as `Theme`, and it is built as [[header.bar.component.md]] shows.
 - The change is instant. A short color transition on `body` is allowed and is cut to nothing under reduced motion, per [[animation.component.md]].
 
 ## Do and Do Not
@@ -170,7 +200,7 @@ Every contrast rule in [[uix.component.md]] applies in both themes, measured aga
 | :- | :- |
 | Ship light and dark together, for the whole app, from the first screen | Ship one theme and add the other later |
 | Use one controller: `useTheme` in a Vite app | Run two controllers against `<html>` |
-| Set the theme in an inline `<head>` script before the first paint | Let a dark-mode viewer see a white flash on every load |
+| Set the theme in a synchronous same-origin `<head>` file before the first paint | Let a dark-mode viewer see a white flash on every load |
 | Override a color in a light block and a dark block | Override a color on a bare `:root` |
 | Read every color from a HeroUI variable | Write a `dark:` variant on a component |
 | Check every overridden pair in both themes | Assume a light accent works on a dark surface |
@@ -186,6 +216,7 @@ Every contrast rule in [[uix.component.md]] applies in both themes, measured aga
 | [[dashboard.component.md]] | Charts and their palette | Checking a series palette on both canvases |
 | [[animation.component.md]] | Motion | The theme transition, and reduced motion |
 | [[refresh.component.md]] | What survives a reload | Why the theme may live in browser storage |
+| [[performance.frontend.md]] | Render-blocking rules | Why the theme file is the one blocking script |
 
 ## Deviations
 
@@ -203,9 +234,12 @@ If another instruction conflicts with this standard, follow this priority:
 
 ## Related
 
+HeroUI v3 documentation followed by this file: `/docs/react/getting-started/dark-mode`, `/docs/react/getting-started/theming`.
+
 - [[uix.component.md]]
 - [[header.bar.component.md]]
 - [[dashboard.component.md]]
 - [[animation.component.md]]
 - [[refresh.component.md]]
+- [[performance.frontend.md]]
 - [[memory.rules.md]]

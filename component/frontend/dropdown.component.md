@@ -21,7 +21,7 @@ Every dropdown follows this standard. Three things look alike and are not the sa
 | :- | :- | :- |
 | **Form dropdown** | Picks a value from a set of options | HeroUI `Select` or `Autocomplete` |
 | **Action menu** | Runs one of several actions, such as a row's actions or the account menu | HeroUI `Dropdown` |
-| **Navigation group** | A collapsible group of links in the sidebar | A disclosure built from HeroUI parts, per "Navigation Groups" below |
+| **Navigation group** | A collapsible group of links in the sidebar | HeroUI `Disclosure`, per "Navigation Groups" below |
 
 A form dropdown never runs an action, an action menu never holds a value, and a navigation group is never either. Mixing them produces a control that announces the wrong thing to a screen reader.
 
@@ -85,7 +85,7 @@ import { Autocomplete, Description, Label, ListBox, SearchField } from "@heroui/
 - **The label sits above, the description below**, as HeroUI lays them out. A placeholder is never the label.
 - **An optional field carries the clear button**; a required one does not, so it cannot be emptied by accident.
 - **The trigger, the panel, and the options are never restyled.** A color changes through a HeroUI variable, per [[uix.component.md]]; the layout does not change at all.
-- **Long lists group with `ListBox.Section`**, each with a heading, when the options fall into natural groups.
+- **Long lists group with `ListBox.Section`**, each with a `Header` and a `Separator` between sections, when the options fall into natural groups.
 - **A disabled option stays visible**, dimmed, so the user can see it exists and is unavailable rather than wonder where it went.
 
 ## Smart Search
@@ -97,7 +97,7 @@ Search that a person does not have to think about. It finds what they meant, not
 3. **Matches what the user can see.** The option's label, and any alias the option declares, such as a code or an abbreviation. Never an internal identifier the user has never seen.
 4. **Ranks the obvious answer first**: an exact match, then a label that starts with the query, then a word that starts with it, then anything that contains it.
 5. **Focuses the search field when the panel opens**, so typing starts at once.
-6. **Says what it searched for when nothing matches**: `No results for "Jakrta"`, never a blank panel.
+6. **Says what it searched for when nothing matches**: `No results for "Jakrta"`, never a blank panel. It is the `ListBox`'s `renderEmptyState` returning an `EmptyState`, and the `Autocomplete` takes `allowsEmptyCollection` so it stays usable with no items.
 7. **Clearing the search restores the full list** and keeps the current selection.
 
 The shared filter covers rules 1 and 2, and every dropdown in a project uses this one function:
@@ -112,7 +112,7 @@ export function useSmartFilter() {
 }
 ```
 
-- **Aliases and ranking need the list in the project's hands.** Filter and sort the options yourself and pass the result to the `ListBox`, the same controlled shape HeroUI's asynchronous filtering example uses. A boolean filter can include an option but cannot order it.
+- **Aliases and ranking need the list in the project's hands.** Filter and sort the options yourself and pass the result to the `ListBox` as `items`, with `inputValue` and `onInputChange` on `Autocomplete.Filter`, the same controlled shape HeroUI's asynchronous filtering example uses. A boolean filter can include an option but cannot order it.
 - **A list over about fifty options is ranked**, because past that the first screenful is all anyone reads.
 - **Matching rules beyond these belong to [[search.component.md]]**, which owns normalization and the matching ladder for every search in the project. A dropdown never invents its own.
 
@@ -123,57 +123,65 @@ export function useSmartFilter() {
 - **Cap the list at about eight visible rows**: `max-h-80`, which is 320px, or half the viewport on a short screen. The panel never grows past the edge of the screen.
 - **Put the cap on the `ListBox`, not on the popover.** The search field sits outside the list, so it stays pinned at the top while the options scroll beneath it.
 - **The scrollbar is visible** while the list overflows, per [[scrollbar.component.md]]. A list with a hidden scrollbar looks complete at eight rows.
-- **Over about a hundred options, virtualize the `ListBox`**, so only the rows on screen are rendered. HeroUI supports it through React Aria's `Virtualizer`.
+- **Over about a hundred options, virtualize the `ListBox`**, so only the rows on screen are rendered: wrap it in `<Virtualizer layout={ListLayout} layoutOptions={{ rowHeight: 50 }}>`, both exported by `@heroui/react`.
 - **The selected option is scrolled into view when the panel opens**, and the arrow keys keep the active option in view. HeroUI does both; never break them with a wrapper that scrolls on its own.
 - **A set that lives on the server loads as it scrolls**, with a loading row at the bottom, per [[loading.component.md]]. It never fetches thousands of rows to filter in the browser.
 
 ## Multiple Selection
 
-- `selectionMode="multiple"` on the picker and on its `ListBox`.
+- `selectionMode="multiple"` on the `Autocomplete` or the `Select`, with `value` as an array of keys.
 - The trigger shows the selected values; **past three, it shows the first three and a count**, so the trigger keeps one line.
 - The panel stays open between selections, and the search field keeps its query, so picking five related options is five clicks, not five searches.
 
 ## Action Menus
 
-An action menu is a HeroUI `Dropdown`. It runs something; it holds no value.
+An action menu is a HeroUI `Dropdown`: a trigger `Button`, then `Dropdown.Popover` holding a `Dropdown.Menu` of `Dropdown.Item`s. It runs something; it holds no value.
+
+```tsx
+import { Button, Dropdown, Label, Separator } from "@heroui/react";
+import { IconDots } from "@tabler/icons-react";
+
+<Dropdown>
+  <Button isIconOnly variant="ghost" aria-label="Row actions"><IconDots size={16} /></Button>
+  <Dropdown.Popover>
+    <Dropdown.Menu onAction={(key) => run(String(key))}>
+      <Dropdown.Item id="edit" textValue="Edit"><Label>Edit</Label></Dropdown.Item>
+      <Separator />
+      <Dropdown.Item id="delete" textValue="Delete" variant="danger"><Label>Delete</Label></Dropdown.Item>
+    </Dropdown.Menu>
+  </Dropdown.Popover>
+</Dropdown>
+```
 
 - **The trigger says what the menu is for**, with a label or an icon button that carries an accessible name. A bare ellipsis with no name announces nothing.
 - **A destructive action comes last**, after a separator, in the danger color, and asks for confirmation when it cannot be undone, per [[button.component.md]].
+- **A labelled trigger carries a trailing chevron that rotates when the menu is open**, as [[button.component.md]] requires: `className="group"` on the `Button` and `group-aria-expanded:rotate-180` on the icon, since React Aria sets `aria-expanded` on the trigger. A `Select` and an `Autocomplete` draw their own indicator.
 - **A third row action becomes a menu**, per [[table.component.md]].
 
 ## Navigation Groups
 
-A collapsible group in a sidebar: a parent row that expands to reveal nested links. It is navigation, not a form control, and HeroUI has no sidebar, so it is built from HeroUI parts and theme variables, per [[sidebar.component.md]].
+A collapsible group in a sidebar: a parent row that expands to reveal nested links. It is navigation, not a form control. HeroUI has no sidebar, but its `Disclosure` is the group, per [[sidebar.component.md]].
 
-```html
-<button class="navparent" aria-expanded="false" aria-controls="grp-reports">
-  <span class="icon" aria-hidden="true"></span>
-  <span>Reports</span>
-  <span class="chev" aria-hidden="true"></span>
-</button>
-<div class="subnav" id="grp-reports">
-  <a href="/reports/daily">Daily</a>
-  <a href="/reports/monthly">Monthly</a>
-</div>
-```
+```tsx
+import { Button, Disclosure, Link } from "@heroui/react";
+import { IconChartBar } from "@tabler/icons-react";
 
-```css
-.navparent {
-  display: flex; align-items: center; gap: 11px; width: 100%;
-  padding: 8px 10px; border: none; background: none;
-  font: inherit; font-weight: 500; color: var(--ink2);
-  border-radius: var(--r-sm); cursor: pointer; text-align: left;
-}
-.navparent .icon { color: var(--ink3); }
-.navparent .chev { margin-left: auto; color: var(--ink3); transition: transform .16s ease; }
-.navparent:hover { background: var(--line2); color: var(--ink); }
-.navparent[aria-expanded="true"] { color: var(--accent-tua); font-weight: 600; }
-.navparent[aria-expanded="true"] .icon { color: var(--accent); }
-.navparent[aria-expanded="true"] .chev { transform: rotate(180deg); }
-
-.subnav { margin: 1px 0 4px 19px; padding-left: 14px; border-left: 1px solid var(--line2); }
-.subnav a { display: block; padding: 7px 10px; font-size: .8rem; color: var(--ink2); }
-.subnav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-tua); font-weight: 600; }
+// const [open, setOpen] = useState(isReportsRoute), so the group holding the current page opens on load
+<Disclosure isExpanded={open} onExpandedChange={setOpen}>
+  <Disclosure.Heading>
+    <Button slot="trigger" variant="ghost" fullWidth className="justify-start">
+      <IconChartBar size={18} />
+      Reports
+      <Disclosure.Indicator className="ms-auto" />
+    </Button>
+  </Disclosure.Heading>
+  <Disclosure.Content>
+    <Disclosure.Body className="ms-5 border-s border-separator ps-3">
+      <Link href="/reports/daily" aria-current={isDaily ? "page" : undefined} className="no-underline">Daily</Link>
+      <Link href="/reports/monthly" aria-current={isMonthly ? "page" : undefined} className="no-underline">Monthly</Link>
+    </Disclosure.Body>
+  </Disclosure.Content>
+</Disclosure>
 ```
 
 **The icon belongs to the title only.**
@@ -184,16 +192,16 @@ A collapsible group in a sidebar: a parent row that expands to reveal nested lin
 
 Rules:
 
-- The parent is a `button` with `aria-expanded` and `aria-controls`, never an `a` with no `href`.
+- The parent is the `Disclosure`'s trigger `Button`, which HeroUI wires to the panel, never an `a` with no `href`.
 - The current page carries `aria-current="page"`, not just a class.
 - A group whose child is the current route opens by default, so a reload does not collapse the section being worked in.
 - Two levels only: group and item. A third level means the grouping is wrong.
-- **The chevron rotates 180 degrees** rather than swapping glyphs, and it stays `--ink3` in every state, because it marks state rather than activity.
-- The nested list is indented with a rail and **never takes the overlay shadow**: it is inline navigation, not a floating panel.
+- **The chevron is `Disclosure.Indicator`**, which HeroUI rotates when the group is expanded, rather than swapping glyphs, and it stays `--ink3` in every state, because it marks state rather than activity.
+- The nested list is indented with a `border-separator` rail and **never takes the overlay shadow**: it is inline navigation, not a floating panel.
 
 ## Accessibility
 
-HeroUI supplies the roles, the keyboard map, and the announcements: the combobox and listbox roles, arrow keys, Home and End, typeahead, Enter, and Escape. Keep them intact.
+HeroUI, on React Aria, supplies the roles, the keyboard map, and the announcements: the combobox, listbox, and menu roles, arrow keys, Home and End, typeahead, Enter, and Escape. Keep them intact.
 
 - **Every picker has a visible label.** A placeholder is not one.
 - **The search field has an accessible name**, such as `Search countries`, because its icon is not a label.
@@ -246,6 +254,8 @@ If another instruction conflicts with this standard, follow this priority:
 6. Existing project conventions
 
 ## Related
+
+HeroUI v3 documentation followed by this file: `/docs/react/components/select`, `/docs/react/components/autocomplete`, `/docs/react/components/combo-box`, `/docs/react/components/list-box`, `/docs/react/components/dropdown`, `/docs/react/components/disclosure`. `ComboBox` and `ListBox` are named from the component list, and their pages were not read for this file.
 
 - [[uix.component.md]]
 - [[search.component.md]]

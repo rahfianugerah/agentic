@@ -51,7 +51,7 @@ flowchart TD
 - **Build:** Vite, built on `node:20-alpine`, served from `nginx:1.27-alpine` as a static bundle. The frontend ships as files; do not introduce server-side rendering or a Node runtime in production without a documented exception.
 - **Routing:** `react-router-dom` v7.
 - **Language:** TypeScript. A JavaScript project is a legacy state to converge, not a second option for something new.
-- **Components: HeroUI v3**, `@heroui/react` and `@heroui/styles`, currently 3.2.6 and pinned to the 3 major, per [[uix.component.md]]. Every button, field, select, overlay, table, and feedback element HeroUI ships is used from HeroUI and never rebuilt. HeroUI needs no provider.
+- **Components: HeroUI v3**, `@heroui/react` and `@heroui/styles`, currently 3.2.8 and pinned to the 3 major, per [[uix.component.md]]. Every button, field, select, overlay, table, and feedback element HeroUI ships is used from HeroUI and never rebuilt. HeroUI needs no provider.
 - **Component lookup: the HeroUI MCP server**, `@heroui/react-mcp`, for every prop, variant, and anatomy. A model's memory of a component API is exactly what goes stale between minor versions, so it is never the source. The server needs Node 22 or later on the developer machine.
 - **Icons: Tabler**, per [[uix.component.md]]. `@tabler/icons-react` in a HeroUI project. A glyph a HeroUI component draws itself, such as a select chevron or a search glass, is part of that component and not a second icon set; every icon the project adds is Tabler. Never an emoji as an icon.
 - **Fonts: Google Sans, and only Google Sans**, per [[uix.component.md]]. One family carries display, headings, body, UI, and numerals, with a system sans-serif fallback stack behind it.

@@ -155,13 +155,13 @@ One module, started once at the app root after the session check.
 
 ## The Activity Log Page
 
-The page sits in the project's admin area and is visible and routable only for the role that may read the log. It is a HeroUI `Table` with `Pagination`, per [[table.component.md]] and [[pagination.component.md]], filtered by a `SearchField`, a `Select` for the kind, and `DatePicker`s for the range, with every filter in the URL, per [[refresh.component.md]].
+The page sits in the project's admin area and is visible and routable only for the role that may read the log. It is a HeroUI `Table` (`Table.ScrollContainer`, `Table.Content`, and the parts under it) with `Pagination` in `Table.Footer`, per [[table.component.md]] and [[pagination.component.md]], filtered by a `SearchField`, a `Select` for the kind, and one `DateRangePicker` for the range, per [[calendar.component.md]], with every filter in the URL, per [[refresh.component.md]]. HeroUI v3 has no activity-log or audit component, so the page is composed from these.
 
 | Column | Shows |
 | :- | :- |
 | Time | The time with seconds, never wrapped |
 | Person | The name, with the email under it in the muted ink |
-| Kind | A HeroUI `Chip`, `variant="soft"`: `accent` for open, `default` for close, click, and sign-out, `success` for create and sign-in, `warning` for update, `danger` for delete |
+| Kind | A HeroUI `Chip`, `variant="soft"` with `color`: `accent` for open, `default` for close, click, and sign-out, `success` for create and sign-in, `warning` for update, `danger` for delete |
 | Page | The path in the monospace face, truncated with the full path on hover |
 | Target | The label clicked, or the record changed |
 | Detail | The history of the change, in words |
@@ -203,6 +203,7 @@ Confirm by actually doing it:
 | [[data.rules.md]] | Protected data | Which columns are hidden |
 | [[database.rules.md]] | Tables and migrations | The migration that creates the table |
 | [[table.component.md]] | The table | The log table |
+| [[calendar.component.md]] | The date range picker | The `from` and `to` filter |
 | [[refresh.component.md]] | State in the URL | Filters that survive a refresh |
 
 ## Deviations
@@ -222,7 +223,10 @@ If another instruction conflicts with this standard, follow this priority:
 
 ## Related
 
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/components/table`, `/docs/react/components/pagination`, `/docs/react/components/search-field`, `/docs/react/components/select`, `/docs/react/components/chip`, and `/docs/react/components/date-range-picker` (read for [[calendar.component.md]]).
+
 - [[security.rules.md]]
+- [[calendar.component.md]]
 - [[data.rules.md]]
 - [[database.rules.md]]
 - [[automation.rules.md]]

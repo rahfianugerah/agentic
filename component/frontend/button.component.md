@@ -72,7 +72,7 @@ Rules:
 
 - The icon set is the project's one set, per [[uix.component.md]]. Never mix in a second set, an emoji, or an inline SVG of your own.
 - The icon is `16px` on every button, a step below the `18px` body icon so it reads as part of the label rather than as a second element.
-- HeroUI sets the gap between icon and label. **Do not add a margin to the icon.**
+- The icon is a child placed before the label, as HeroUI's own examples place it. **Do not add a margin to the icon.**
 - The icon reinforces the label; it never replaces it. A button whose only content is an icon is an icon button and follows the rule below.
 - Use the icon that names the action, not the object: a trash glyph for delete, a plus for add, a download arrow for download, a pencil for edit.
 - **The same action wears the same icon everywhere.** Delete is one glyph on every screen, or the icon has stopped carrying meaning.
@@ -102,7 +102,22 @@ An icon alone is unreadable to a screen reader and ambiguous to everyone else, s
 - **Hover, press, and focus are HeroUI's.** Never override them with a size change or a thicker border, which shifts every element beside the button.
 - **A disabled button uses `isDisabled`**, so it is skipped by the keyboard and announced as disabled, not merely dimmed. A button that looks disabled but still fires is worse than one that does not look disabled at all.
 - **HeroUI's focus ring stays**, per [[uix.component.md]]. Keyboard users navigate by it.
-- **A button that submits uses `isPending`**, per [[loading.component.md]]. It shows the wait on itself, refuses a second press, and **keeps its width**.
+- **A button that submits uses `isPending`**, per [[loading.component.md]]. HeroUI stops pointer events while it is pending, so a second press is refused. **HeroUI does not draw the spinner**: the button's children are a render function that shows a `Spinner`, and the button **keeps its width**.
+
+```tsx
+import { Button, Spinner } from "@heroui/react";
+
+<Button type="submit" isPending={isSubmitting}>
+  {({ isPending }) => (
+    <>
+      {isPending ? <Spinner color="current" size="sm" /> : null}
+      {isPending ? "Saving..." : "Save Changes"}
+    </>
+  )}
+</Button>
+```
+
+- **A press handler is `onPress`**, never `onClick`: HeroUI's `Button` is built on React Aria and reports a `PressEvent`.
 
 ## Buttons in a Row
 
@@ -161,6 +176,8 @@ If another instruction conflicts with this standard, follow this priority:
 6. Existing project conventions
 
 ## Related
+
+HeroUI v3 documentation followed by this file: `/docs/react/components/button`, `/docs/react/components/spinner`.
 
 - [[uix.component.md]]
 - [[dropdown.component.md]]

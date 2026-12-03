@@ -48,15 +48,35 @@ flowchart TD
 
 | Part | HeroUI component |
 | :- | :- |
-| The panel the bell opens | `Popover`, or a `Drawer` below the breakpoint |
-| The tab row | `Tabs` |
+| The panel the bell opens | `Popover`, or a `Drawer` with `placement="bottom"` below the breakpoint |
+| The tab row | `Tabs`: `Tabs.ListContainer`, `Tabs.List`, `Tabs.Tab`, `Tabs.Indicator`, and `Tabs.Panel` |
 | The type filter | `Select`, per [[dropdown.component.md]] |
 | An item's actions | `Button` with `isIconOnly`, and `Dropdown` on a touch screen |
-| The pending count | `Chip` with `color="danger"` |
-| A toast | `Toast`, through `Toast.Provider` and HeroUI's `toast` queue |
-| An inline alert | `Alert` |
+| The pending count | `Chip` with `color="danger"` inside the tab |
+| The unread marker | `Badge` dot with `Badge.Anchor`, the marker [[sidebar.component.md]] defines |
+| A toast | `Toast`: one `Toast.Provider` and HeroUI's `toast` function |
+| An inline alert | `Alert` with `Alert.Indicator`, `Alert.Content`, `Alert.Title`, and `Alert.Description` |
 
-Exact props come from the HeroUI MCP server, per [[stacks.rules.md]].
+HeroUI v3 has no notification center, no bell panel, and no notification list: the panel, the grouped list, and the item are built from the parts above. Exact props come from the HeroUI MCP server, per [[stacks.rules.md]].
+
+```tsx
+import { Chip, Tabs } from "@heroui/react";
+
+<Tabs selectedKey={tab} onSelectionChange={(key) => setTab(String(key))}>
+  <Tabs.ListContainer>
+    <Tabs.List aria-label="Notifications">
+      <Tabs.Tab id="general">General<Tabs.Indicator /></Tabs.Tab>
+      <Tabs.Tab id="approval">
+        Needs Approval
+        {pending > 0 ? <Chip size="sm" color="danger">{pending}</Chip> : null}
+        <Tabs.Indicator />
+      </Tabs.Tab>
+    </Tabs.List>
+  </Tabs.ListContainer>
+  <Tabs.Panel id="general">{/* the list */}</Tabs.Panel>
+  <Tabs.Panel id="approval">{/* the list */}</Tabs.Panel>
+</Tabs>
+```
 
 ## The Panel
 
@@ -77,7 +97,7 @@ Notification panel            360px to 400px wide, at most min(560px, 80vh) tall
 ```
 
 - **Only the list scrolls.** The header, the tabs, the filter row, and the pinned rows stay put, the same pinned-above-a-scrolling-list shape [[dropdown.component.md]] gives a search field. A panel that scrolls as a whole lets rows slide under the filter.
-- The panel aligns to the bell's end edge. **Below the breakpoint it becomes a `Drawer` from the bottom.**
+- The panel aligns to the bell's end edge. **Below the breakpoint it becomes a `Drawer` from the bottom**, `Drawer.Content` with `placement="bottom"`, which is also HeroUI's default placement.
 - **A project with no approval flow shows no tab row.** One list is clearer than a second tab that is always empty.
 
 ## Tabs, Filter, and Bulk Actions
@@ -115,7 +135,7 @@ Notification panel            360px to 400px wide, at most min(560px, 80vh) tall
 | Type icon | An `18px` Tabler icon in the muted ink, from the type table below |
 | Sentence | Two lines at most. The actor and the object are bold; the words between are muted |
 | Time | Muted, written as described below |
-| Unread dot | The `7px` danger dot, the marker [[sidebar.component.md]] defines |
+| Unread dot | A `Badge` dot, `color="danger"` and `size="sm"`, anchored to the type icon with `Badge.Anchor`: the marker [[sidebar.component.md]] defines |
 
 - **The whole row opens the item.** Opening marks it read and follows its link: an address inside the project through the router, anything else in a new tab with `noopener`.
 - **Read and unread differ in two ways, never in color alone:** the dot, and the weight of the sentence.
@@ -125,7 +145,7 @@ Notification panel            360px to 400px wide, at most min(560px, 80vh) tall
 
 Every item carries Mark as read or Mark as unread, whichever applies, and Remove.
 
-- **On a pointer device** the actions appear on hover and on keyboard focus inside the row, replacing the dot while visible.
+- **On a pointer device** the actions appear at the row's end on hover and on keyboard focus inside the row.
 - **On a touch screen** a trailing icon button opens the same actions in a `Dropdown`.
 - Each action is an icon-only `Button` with its own `aria-label`, and pressing one never opens the item underneath it.
 
@@ -211,7 +231,7 @@ Every endpoint follows [[api.rules.md]]: the shared envelope, the shared error s
 | Unread empty | `All caught up.` |
 | A type filter empty | `No notifications of this type.` |
 | Needs Approval empty | `Nothing waiting for approval.` |
-| The list failed to load | An inline `Alert` with `status="danger"` and a Try Again action |
+| The list failed to load | An inline `Alert` with `status="danger"` and a Try Again `Button` |
 
 The bell stays silent on a failed count. The panel is different: the user opened it on purpose, so it says when it has no answer.
 
@@ -230,16 +250,18 @@ Every result the user should know about is shown in one of four variants. It is 
 
 | Variant | HeroUI | Example title and description |
 | :- | :- | :- |
-| Info | `Toast` `variant="accent"`, `Alert` `status="accent"` | Up to Date, then `There are no new updates right now.` |
-| Success | `variant="success"` | Password Changed, then `Your password was changed.` |
-| Warning | `variant="warning"` | No Connection, then `You are offline; changes may not save.` |
-| Error | `variant="danger"` | Server Error, then `Something went wrong on the server. Try again shortly.` |
+| Info | `toast.info` (`variant="accent"`), `Alert` `status="accent"` | Up to Date, then `There are no new updates right now.` |
+| Success | `toast.success`, `status="success"` | Password Changed, then `Your password was changed.` |
+| Warning | `toast.warning`, `status="warning"` | No Connection, then `You are offline; changes may not save.` |
+| Error | `toast.danger`, `status="danger"` | Server Error, then `Something went wrong on the server. Try again shortly.` |
+
+HeroUI's `Toast` and `Alert` also have a `default` gray variant for a neutral message, which this standard does not use for a status.
 
 ### Toast or Inline Alert
 
 | Placement | Use it for | Lifetime |
 | :- | :- | :- |
-| Toast | The result of an action the user just took: saved, sent, deleted, copied, or failed | Info and success `4s`, HeroUI's default; warning `6s`; error stays until closed, `timeout: 0`; at least `8s` when it carries an action |
+| Toast | The result of an action the user just took: saved, sent, deleted, copied, or failed | Info and success `4s`, HeroUI's default `timeout` of `4000`; warning `timeout: 6000`; error stays until closed, `timeout: 0`; at least `timeout: 8000` when it carries an action |
 | Inline alert | A state of the page or a section: offline, a section that failed to load, an error for a whole form, a read-only period | Until the state changes |
 
 - **A field's own validation error is never a toast.** It sits under the field, through the field's `FieldError`, where the user is already looking.
@@ -248,21 +270,35 @@ Every result the user should know about is shown in one of four variants. It is 
 
 ### Rules
 
-- **One `Toast.Provider` per app**, at the root, placed `top end` with HeroUI's `maxVisibleToasts` of three. The same message twice within two seconds shows once.
-- **Title and description.** The title names what happened in two to five words. The description says, in one sentence, what it means or what to do next.
-- **At most one action**, such as Try Again, Undo, or View, through HeroUI's action button.
-- **Every toast can be closed**, and the countdown pauses while the pointer is over it or focus is inside it. HeroUI does both.
+- **One `Toast.Provider` per app**, at the root, with `placement="top end"` (HeroUI's default is `bottom`) and HeroUI's `maxVisibleToasts` of three. HeroUI does not de-duplicate, so the project calls `toast` once for the same message within two seconds.
+- **Title and description.** The title is the first argument and names what happened in two to five words. The `description` option says, in one sentence, what it means or what to do next.
+- **At most one action**, such as Try Again, Undo, or View, through `actionProps`, which takes `Button` props, and the action closes its own toast with `toast.close(id)`.
+- **Every toast has a close button** (`Toast.CloseButton`), and the countdown pauses while the stack is hovered or focused, and while the page is in a background tab. HeroUI does both.
+
+```tsx
+import { Toast, toast } from "@heroui/react";
+
+<Toast.Provider placement="top end" />
+
+const id = toast.danger("Server Error", {
+  description: "Something went wrong on the server. Try again shortly.",
+  timeout: 0,
+  actionProps: { children: "Try Again", onPress: () => { retry(); toast.close(id); } },
+});
+```
+
+`toast.promise(promise, { loading, success, error })` shows a pending toast that updates in place, for an action the user is waiting on.
 - **Copy is sentence case, with no emoji**, per [[uix.component.md]]. An error says what failed and what to do. It never shows a raw server message, a status code on its own, or a stack trace, and it never carries a sensitive value, under the same rule as a notification.
 
 ## Accessibility
 
-- **The panel is HeroUI's `Popover`**, so focus moves into it when it opens and Escape closes it and returns focus to the bell. The tabs are HeroUI's `Tabs`, with the arrow keys.
+- **The panel is HeroUI's `Popover`**, so focus moves into it when it opens and Escape closes it and returns focus to the bell. The tabs are HeroUI's `Tabs`, which switch with the arrow keys.
 - **An unread item's accessible name starts with `Unread,`**, as visually hidden text. The dot is `aria-hidden`, because a red circle says nothing to a screen reader.
 - **Every action is reachable by keyboard**, not only by hover, and has its own `aria-label`.
 - **The `N new notifications` button is announced** through a polite live region.
-- **An info or success message is announced politely; a warning or an error interrupts**, because it reports something the user has to act on. HeroUI's `Toast` and `Alert` carry the right role for their variant.
-- **A toast never takes focus.** It is announced, and the user stays where they were working.
-- **The variant is never carried by color alone**: each has its own icon and its own title.
+- **A toast is announced when it appears.** HeroUI renders each as an `alertdialog` in a labelled landmark region reachable with `F6`, or `Alt` + `T`. HeroUI's documentation states no role for `Alert`, so an inline alert that appears after the page has loaded is placed in a `role="alert"` region by the project.
+- **A toast never takes focus.** It is announced, and the user stays where they were working; focus moves to the region only when the user asks, with the hotkey.
+- **The variant is never carried by color alone**: each has its own icon (`Toast.Indicator` and `Alert.Indicator` draw one per status) and its own title.
 
 ## Do and Do Not
 
@@ -286,6 +322,7 @@ Every result the user should know about is shown in one of four variants. It is 
 | [[dropdown.component.md]] | Pickers and menus | The type filter and the touch-screen action menu |
 | [[sidebar.component.md]] | The rail's markers | The one dot vocabulary |
 | [[skeleton.component.md]] | Skeletons | The loading rows |
+| [[uix.component.md]] | The tokens and the overlay rules | The popover, the drawer, and the status colors |
 | [[pagination.component.md]] | Paging | The full page's pager |
 | [[security.rules.md]] | Security | Why a notification never carries a sensitive value |
 | [[api.rules.md]] | The API contract | The envelope and the error shape |
@@ -306,6 +343,8 @@ If another instruction conflicts with this standard, follow this priority:
 6. Existing project conventions
 
 ## Related
+
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/components/toast`, `/docs/react/components/alert`, `/docs/react/components/tabs`, `/docs/react/components/chip`, `/docs/react/components/badge`, `/docs/react/components/drawer`, `/docs/react/components/popover`, `/docs/react/components/pagination`, and `/docs/react/components/select`.
 
 - [[uix.component.md]]
 - [[header.bar.component.md]]

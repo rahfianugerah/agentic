@@ -33,6 +33,20 @@ flowchart TD
   E -->|Production| NC["No chip"]
 ```
 
+## Built On HeroUI
+
+The name is text from one constant, so HeroUI v3 has no component for it: no brand, logo, or title component exists in `@heroui/react`. The two HeroUI parts the name touches are `Link` for the brand block, with `href` to the default route, and `Chip` for the environment marker, per "Environments" below.
+
+```tsx
+import { Link } from "@heroui/react";
+import { PRODUCT_NAME } from "./product";
+
+<Link href="/" className="flex items-center gap-2 no-underline">
+  <img src="/logo.svg" alt="" width={24} height={24} />
+  <span className="text-base font-semibold text-foreground">{PRODUCT_NAME}</span>
+</Link>
+```
+
 ## The Form
 
 - **One canonical spelling**, including its capitalization, decided once and used verbatim.
@@ -116,7 +130,7 @@ Whichever is chosen, these never change on a route change:
 **A non-production environment is marked with a badge, never with the name.**
 
 - The name stays the same in development, staging, and production.
-- Where telling them apart matters, add a small HeroUI `Chip` with `color="warning"` beside the product name in the header bar's brand, reading the environment, and render it only outside production.
+- Where telling them apart matters, add a small HeroUI `Chip` with `color="warning"`, `variant="soft"`, and `size="sm"` beside the product name in the header bar's brand, reading the environment, and render it only outside production: `{!isProduction ? <Chip color="warning" variant="soft" size="sm">Staging</Chip> : null}`.
 - **Production carries no badge at all.** An absent badge means production, and that is the only signal that cannot be mistaken.
 - A user must be able to tell, at a glance, that they are about to act on real data.
 - Never `Product Staging`, never `[DEV] Product`, and never a different favicon colour standing in for a label nobody can read.
@@ -131,7 +145,7 @@ Where several products share this standard, keep a table of which ones comply an
 
 ## Accessibility
 
-- The brand block is a link to the default route, with an accessible name that is the product name.
+- The brand block is a HeroUI `Link` to the default route, with an accessible name that is the product name.
 - **Every page has exactly one `h1`, and it is the page name.**
 - Where the name appears beside a logo, the logo is decorative and hidden from assistive technology, because the text already carries the name.
 - On the default title setting, the document title updates on navigation so history and open tabs are distinguishable.
@@ -191,7 +205,10 @@ A direct user instruction must not override security, privacy, or accessibility 
 
 ## Related
 
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/components/link` and `/docs/react/components/chip`.
+
 - [[uix.component.md]]
+- [[header.bar.component.md]]
 - [[sidebar.component.md]]
 - [[login.component.md]]
 - [[pwa.rules.md]]

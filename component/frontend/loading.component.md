@@ -59,14 +59,14 @@ A route gate is a full-page hold shown while the app decides what the user is al
 import { Spinner } from "@heroui/react";
 
 <div className="grid min-h-svh place-items-center content-center gap-4 bg-background p-8 text-muted" role="status" aria-live="polite">
-  <Spinner size="lg" aria-hidden />
+  <span aria-hidden="true"><Spinner size="lg" /></span>
   <p className="text-sm">Checking your session...</p>
 </div>
 ```
 
 - **The gate holds the full viewport with `100svh`, not `100vh`**, so mobile browser chrome does not push the indicator off centre.
 - **The spinner is HeroUI's `Spinner`**, and the background is `bg-background`, so the gate follows the active theme. Never a gradient and never a decorative shape. A gate is a hold, not a screen to be designed.
-- The spinner is `28px` here. **This is the one place a loader may exceed the 16 to 20px icon range** in [[uix.component.md]], because it is the only thing on the page.
+- The spinner is `size="lg"` here, one step above its default. **This is the one place a loader may exceed the 16 to 20px icon range** in [[uix.component.md]], because it is the only thing on the page. A `Spinner` takes `sm`, `md`, `lg`, or `xl`.
 - The gate always carries visible text saying what is being waited on.
 - **Render the gate before the redirect decision, never after it.** A gate that runs after the redirect has already happened is the flash it was meant to prevent, per [[refresh.component.md]].
 
@@ -75,12 +75,19 @@ import { Spinner } from "@heroui/react";
 A button that has submitted shows the wait on itself. It is the only correct place for the wait, because it is the control the user just used.
 
 ```tsx
+import { Button, Spinner } from "@heroui/react";
+
 <Button type="submit" variant="primary" isPending={isSubmitting}>
-  {isSubmitting ? "Signing in..." : "Sign In"}
+  {({ isPending }) => (
+    <>
+      {isPending ? <Spinner color="current" size="sm" /> : null}
+      {isPending ? "Signing in..." : "Sign In"}
+    </>
+  )}
 </Button>
 ```
 
-- **`isPending` is the whole mechanism.** HeroUI draws the spinner, refuses a second press, and announces the busy state, so a second submit cannot be sent.
+- **`isPending` plus a `Spinner` in the render function is the whole mechanism.** HeroUI stops pointer events while the button is pending, so a second submit cannot be sent, but it does not draw the spinner: the children function does, with `color="current"` so the spinner takes the label's ink.
 - **The label is replaced with the loading label, not appended to it.**
 - **Never hand-build a spinner inside a button**, and never write a second rotation keyframe for one.
 - **The button keeps its own width and padding while loading.** A button that shrinks to fit the loading label makes the page jump under the cursor.
@@ -92,7 +99,7 @@ A section of a page that is already drawn shows its own wait in place, and the r
 
 ```tsx
 <p className="flex items-center gap-2 text-sm text-muted" role="status" aria-live="polite">
-  <Spinner size="sm" aria-hidden />
+  <span aria-hidden="true"><Spinner size="sm" /></span>
   Loading your profile...
 </p>
 ```
@@ -112,9 +119,9 @@ Skeletons are owned by [[skeleton.component.md]], which covers the class, the pe
 ## The Loader
 
 - **The loader is HeroUI's `Spinner`**, everywhere: the route gate, an inline section, and inside a pending `Button`. Never an icon spun with a keyframe, an emoji, an animated GIF, or a third-party spinner library.
-- **One spinner, one speed.** HeroUI turns every `Spinner` at the same rate, so two on one screen never look like two different states.
-- **A loader takes the accent or the muted ink, never a status color**, because a wait is not a success, a warning, or an error.
-- **A determinate wait is a `ProgressBar`**, and only when the app can measure real progress, such as an upload. Never a bar that fills on a timer.
+- **One spinner, one speed.** HeroUI turns every `Spinner` at the same rate unless an animation utility changes it, so two on one screen never look like two different states. Never change the speed.
+- **A loader takes the accent, `current`, or the muted ink, never `success`, `warning`, or `danger`**, because a wait is not a success, a warning, or an error.
+- **A determinate wait is a `ProgressBar`**, and only when the app can measure real progress, such as an upload. It is `ProgressBar` with a `Label`, `ProgressBar.Output`, and `ProgressBar.Track` holding `ProgressBar.Fill`, and `isIndeterminate` is for a wait whose length is unknown. Never a bar that fills on a timer.
 - **Do not add a second animation to a loading state:** no pulsing opacity behind the spinner and no bouncing dots.
 
 ## Text Rules
@@ -146,9 +153,9 @@ Accessibility ranks above the design standard itself, per [[uix.component.md]].
 
 - **Every loading state pairs the indicator with visible text.** A rotating icon announces nothing on its own.
 - **Wrap the loading region in `role="status"` with `aria-live="polite"`**, so the wait is announced without interrupting what the user is doing. **Do not use `role="alert"`;** a wait is not an error.
-- **Mark the spinner itself `aria-hidden="true"`** when the text next to it already says the same thing, so the state is announced once.
+- **Wrap the spinner in an `aria-hidden="true"` element** when the text next to it already says the same thing, so the state is announced once.
 - A pending `Button` uses `isPending` rather than only looking busy, so it is announced and cannot be pressed twice.
-- **Honour a reduced motion preference without removing the indicator**, because the indicator is the information. The visible text carries the state when the motion slows, per [[animation.component.md]].
+- **Honour a reduced motion preference without removing the indicator**, because the indicator is the information. The visible text carries the state when the motion stops, per [[animation.component.md]].
 
 - **Never trap the keyboard behind a loading state, and never move focus onto a spinner.** When a route gate resolves, focus stays where the user left it.
 
@@ -156,13 +163,13 @@ Accessibility ranks above the design standard itself, per [[uix.component.md]].
 
 | Do | Do not |
 | :- | :- |
-| Use HeroUI's `Spinner`, and `isPending` on a button | Spin an icon with a keyframe of your own |
+| Use HeroUI's `Spinner`, and `isPending` on a button with a `Spinner` in its children | Spin an icon with a keyframe of your own |
 | Show the route gate while the session is being checked | Let the login form flash at a signed-in user |
 | Show the wait on the button the user pressed, and disable it for the whole wait | Replace the form with a full-page gate |
 | Name what is loading, in sentence case, ending in three periods | Ship a bare spinner, or a single-character ellipsis |
 | Use a skeleton when the layout is known and a spinner when it is not | Promise a layout the data will not match |
 | Keep one indicator per wait | Run a route gate above a section that is also loading |
-| Slow the rotation under reduced motion | Remove the indicator entirely |
+| Keep the text visible when the motion stops | Remove the indicator entirely |
 | Keep the spinner in the accent or the muted ink | Give a loader a success, warning, or error hue |
 | Land a failed request on an error state | Leave a spinner turning forever with no way out |
 | Keep the surface plain | Put a gradient or a decorative shape on a loading surface |
@@ -196,6 +203,8 @@ If another instruction conflicts with this standard, follow this priority:
 6. Existing project conventions
 
 ## Related
+
+HeroUI v3 documentation followed by this file: `/docs/react/components/spinner`, `/docs/react/components/progress-bar`, `/docs/react/components/button`.
 
 - [[uix.component.md]]
 - [[skeleton.component.md]]

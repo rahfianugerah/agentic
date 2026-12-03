@@ -30,12 +30,51 @@ flowchart TD
   D --> F
   E --> F
   F --> G["Page and size in the URL"]
-  G --> H["HeroUI Pagination with the full control set"]
+  G --> H["HeroUI Pagination in Table.Footer, with the full control set"]
 ```
 
 ## Built On HeroUI
 
-This is HeroUI's `Pagination`. HeroUI owns the markup, the keyboard handling, the focus ring, and the accessibility; this standard owns the decisions HeroUI leaves to the project. Exact props come from the HeroUI MCP server, per [[stacks.rules.md]].
+This is HeroUI's `Pagination`, a compound component: `Pagination.Summary`, `Pagination.Content`, `Pagination.Item`, `Pagination.Link`, `Pagination.Previous`, `Pagination.Next`, `Pagination.PreviousIcon`, `Pagination.NextIcon`, and `Pagination.Ellipsis`. HeroUI owns the markup, the keyboard handling, the focus ring, and the accessibility; this standard owns the decisions HeroUI leaves to the project. Exact props come from the HeroUI MCP server, per [[stacks.rules.md]].
+
+**HeroUI's `Pagination` has no first or last control, no page size control, and no page entry field.** The first two are built from its own `Pagination.Link`, and the page size is a `Select`, both below. HeroUI's controls take `onPress`, never `onClick`.
+
+```tsx
+import { Pagination, Table } from "@heroui/react";
+
+<Table.Footer>
+  <Pagination size="sm" aria-label="Project list pagination">
+    <Pagination.Summary>Showing {from}-{to} of {total}</Pagination.Summary>
+    <Pagination.Content>
+      <Pagination.Item>
+        <Pagination.Link isDisabled={page === 1} onPress={() => setPage(1)}>First</Pagination.Link>
+      </Pagination.Item>
+      <Pagination.Item>
+        <Pagination.Previous isDisabled={page === 1} onPress={() => setPage(page - 1)}>
+          <Pagination.PreviousIcon />
+          <span>Previous</span>
+        </Pagination.Previous>
+      </Pagination.Item>
+      {pages.map((p) => (
+        <Pagination.Item key={p}>
+          <Pagination.Link isActive={p === page} onPress={() => setPage(p)}>{p}</Pagination.Link>
+        </Pagination.Item>
+      ))}
+      <Pagination.Item>
+        <Pagination.Next isDisabled={page === totalPages} onPress={() => setPage(page + 1)}>
+          <span>Next</span>
+          <Pagination.NextIcon />
+        </Pagination.Next>
+      </Pagination.Item>
+      <Pagination.Item>
+        <Pagination.Link isDisabled={page === totalPages} onPress={() => setPage(totalPages)}>Last</Pagination.Link>
+      </Pagination.Item>
+    </Pagination.Content>
+  </Pagination>
+</Table.Footer>
+```
+
+`size` is `"sm"`, `"md"` (the default), or `"lg"`. `pages` is the list of page numbers, with `Pagination.Ellipsis` inside a `Pagination.Item` where a long range is collapsed. The `page`, `from`, `to`, and `total` come from the server envelope, never from slicing rows on the client. The root renders `<nav aria-label="pagination">`; HeroUI's source spreads the remaining props after that label, so the `aria-label` above replaces it (Needs Confirmation: the props table does not list it).
 
 **HeroUI's appearance is the default.** Where this file shows HTML or CSS, read it for the behaviour, the content, and the measurements to check against. Where HeroUI's own rendering differs in appearance, HeroUI's wins; every rule here about behaviour, content, and accessibility still applies.
 
@@ -65,7 +104,7 @@ These sizes align with the contract in [[api.rules.md#Pagination, Filtering, and
 
 **`total` is not known until the first response returns, so the first request of a table always uses 20.** The adaptive size applies from the second request onward, once `total` has been read from the envelope. An implementation that tries to pick the size before it knows the total is guessing, and the guess is wrong on exactly the large tables the rule exists for.
 
-The user may override the size from a control offering 20, 50, and 100. A user choice outranks the adaptive default and persists in the URL, so it survives a refresh like any other view state.
+The user may override the size from a control offering 20, 50, and 100: a `Select` with `value`, `onChange`, and three `ListBox.Item`s, per [[dropdown.component.md]], which HeroUI's `Pagination` does not provide. A user choice outranks the adaptive default and persists in the URL, so it survives a refresh like any other view state.
 
 Past 2000 rows, more paging is not the answer. A reader who needs a specific row reaches it through search and filters, per [[search.component.md]], not by walking 40 pages.
 
@@ -75,10 +114,10 @@ Every paginated table carries the full control set. A partial set is what forces
 
 | Control | Behaviour |
 | :- | :- |
-| First and last | Jump to page 1 or page N. Disabled, not hidden, when already there |
-| Previous and next | Step one page. Disabled, not hidden, at the ends |
-| Page number | The current page, and direct entry or selection of another |
-| Range indicator | `Showing 21-40 of 137` |
+| First and last | `Pagination.Link` reading `First` and `Last`, jumping to page 1 or page N. `isDisabled`, not hidden, when already there |
+| Previous and next | `Pagination.Previous` and `Pagination.Next`, stepping one page. `isDisabled`, not hidden, at the ends |
+| Page number | The current page, with `isActive` on its `Pagination.Link`, and selection of another. HeroUI has no page entry field |
+| Range indicator | `Pagination.Summary`: `Showing 21-40 of 137` |
 | Total pages | `Page 2 of 7` |
 
 - Disable a control at a boundary rather than removing it. A control that disappears makes the row of controls change width and move the others under the pointer.
@@ -86,7 +125,7 @@ Every paginated table carries the full control set. A partial set is what forces
 - Write both indicators in the app's own language, and format the numbers with the same separators the rest of the app uses.
 - The current page lives in the URL, per [[refresh.component.md]]. A reload returns to the same page, and the link can be sent to someone else.
 - Controls sit below the table, outside the scroll region, so they stay reachable while a wide table scrolls horizontally. The scroll region itself follows [[scrollbar.component.md]]. Where they sit when the region is taller than a screen is fixed by "Where the Controls Sit" below.
-- On a touch screen every control clears the 44px minimum from [[uix.component.md]].
+- On a touch screen every control clears the 44px minimum from [[uix.component.md]]; measure the `Pagination` `size` in use against it, and raise it where it falls short.
 - **The controls are one shared component, used by every paged region in the app**, tables and facet grids alike. A page that pages two kinds of thing with two different control sets has taught its reader two idioms for one action.
 
 ## Where the Controls Sit
@@ -103,7 +142,7 @@ Rules:
 - The controls keep their position while a page loads. A set that unmounts during the request moves the content under a pointer that was already travelling toward it, which is the same failure endless scroll has.
 - Do not pin the controls to the viewport. A floating bar covers content on short screens and adds a layer that has to be dismissed on touch.
 - The pager is one row on desktop. Below the mobile breakpoint it wraps to two, range above and navigation below, both still full width and both still clearing the 44px minimum from [[uix.component.md]].
-- Give the pager an `aria-label` naming what it pages, such as `Project list pagination`. A page carries more than one pager as soon as a dashboard carries more than one list, and `Page 2 of 7` alone does not say which one it belongs to.
+- Give the pager an `aria-label` naming what it pages, such as `Project list pagination`, on `Pagination`. A page carries more than one pager as soon as a dashboard carries more than one list, and `Page 2 of 7` alone does not say which one it belongs to.
 
 ## The Control Set Is Never Trimmed
 
@@ -173,7 +212,7 @@ The guardrails in [[analytics.rules.md#Guardrails]] apply to tables in the forms
 | Show `Showing 21-40 of 137` | Show a page number alone |
 | Keep the page in the URL | Keep it only in component state |
 | Repeat the controls above a region taller than a screen | Make the reader scroll a full page to reach the next one |
-| Hide the controls when there is only one page | Render a row of disabled arrows |
+| Keep every control, disabled, when there is only one page | Remove the controls and the page size with them |
 | Render every column on load | Hide a column by default |
 | Scroll a wide table | Drop columns to make it fit |
 
@@ -205,6 +244,8 @@ If another instruction conflicts with this standard, follow this priority:
 5. This standard
 6. Existing project conventions
 ## Related
+
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/components/pagination`, `/docs/react/components/table`, and `/docs/react/components/select`.
 
 - [[analytics.rules.md]] owns the guardrails this policy applies to tabular data
 - [[analytics.rules.md#Guardrails]] is where the no-collapsing rules are defined in full

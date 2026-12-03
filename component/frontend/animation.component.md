@@ -46,7 +46,7 @@ flowchart TD
 
 ## Built On HeroUI
 
-**HeroUI's components keep their own motion.** A `Popover`, a `Modal`, a `Drawer`, a `Toast`, a `Tooltip`, and the indicator of a `Select` all animate as HeroUI ships them, and that motion already respects reduced motion. Never override it, slow it, or add a second animation on top.
+**HeroUI's components keep their own motion.** A `Popover`, a `Modal`, a `Drawer`, a `Toast`, a `Tooltip`, and the indicator of a `Select` all animate as HeroUI ships them, and that motion already respects reduced motion. Never override it, slow it, or add a second animation on top. HeroUI exposes the state of an animation as `data-entering` and `data-exiting` on the element, so a rule that must read the state reads those, and never a class of the project's own.
 
 This standard governs what the project builds itself: the page fade, the section fade, the sidebar drawer, and a new item joining a list. Those take their durations from "The Motion Scale" below, so they sit beside HeroUI's motion without looking like a second app.
 
@@ -96,7 +96,7 @@ A HeroUI `Tabs`, a segmented control, or a filter chip that swaps the section be
 
 ## Opening and Closing a Drawer
 
-A drawer is a HeroUI `Drawer`, or the sidebar rail below the breakpoint, per [[sidebar.component.md]]. It **slides in and slides out** from its own edge, with its backdrop fading over the same time.
+A drawer is a HeroUI `Drawer`, or the sidebar rail below the breakpoint, per [[sidebar.component.md]]. The edge is `placement` on `Drawer.Content`, such as `placement="left"`, and the backdrop is `Drawer.Backdrop`. It **slides in and slides out** from its own edge, with its backdrop fading over the same time.
 
 - **The exit slides because a drawer is a surface the user comes back to.** Seeing it return to its edge tells them where to reach for it again.
 - **The exit never blocks.** The backdrop stops taking clicks the moment closing starts.
@@ -146,6 +146,7 @@ The operating system setting is respected everywhere, with one global rule:
 }
 ```
 
+- **HeroUI honors the setting itself**: its built-in transitions are disabled under `prefers-reduced-motion`, and also under `data-reduce-motion="true"` on `<html>`, which a project may set to switch them off for everyone. The rule above covers the motion the project builds.
 - **The rule reaches every CSS animation and transition**, so a fade becomes an instant change and nothing is lost.
 - **It does not reach JavaScript.** An animation started with `element.animate` or a View Transition checks `matchMedia("(prefers-reduced-motion: reduce)")` itself and skips.
 - **Content is never hidden waiting for an animation.** Nothing starts at `opacity: 0` from a class that only an animation removes, so a page whose script fails still shows its content.
@@ -196,6 +197,8 @@ If another instruction conflicts with this standard, follow this priority:
 5. Existing project conventions
 
 ## Related
+
+HeroUI v3 documentation followed by this file: `/docs/react/getting-started/animation`, `/docs/react/components/drawer`.
 
 - [[uix.component.md]]
 - [[notification.component.md]]

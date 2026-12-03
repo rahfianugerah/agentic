@@ -33,7 +33,7 @@ flowchart TD
 
 ## Built On HeroUI
 
-This is HeroUI's `Skeleton`, whose shimmer HeroUI sets through `--skeleton-animation`. HeroUI owns the markup, the keyboard handling, the focus ring, and the accessibility; this standard owns the decisions HeroUI leaves to the project. Exact props come from the HeroUI MCP server, per [[stacks.rules.md]].
+This is HeroUI's `Skeleton`, a single element with no parts. Its `animationType` is `"shimmer"` (the default), `"pulse"`, or `"none"`, and `--skeleton-animation` sets the default for every skeleton in the app. HeroUI owns the animation and the theme-aware color; this standard owns the decisions HeroUI leaves to the project. Exact props come from the HeroUI MCP server, per [[stacks.rules.md]].
 
 **HeroUI's appearance is the default.** Where this file shows HTML or CSS, read it for the behaviour, the content, and the measurements to check against. Where HeroUI's own rendering differs in appearance, HeroUI's wins; every rule here about behaviour, content, and accessibility still applies.
 
@@ -51,22 +51,17 @@ The test is whether the shape is genuinely known before the data arrives. A tabl
 > [!warning]
 > A skeleton that does not match what arrives is worse than a spinner. It states a layout as fact, the reader starts reading the page around it, and then the page reflows underneath them. A spinner promises nothing and is honest when the shape is unknown.
 
-## The Class
+## The Component
 
-```css
-.skel {
-  background: linear-gradient(90deg,
-    var(--line2) 25%, var(--surface) 50%, var(--line2) 75%);
-  background-size: 200% 100%;
-  animation: sh 1.3s infinite;
-  border-radius: var(--r-sm);
-}
-@keyframes sh { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+```tsx
+import { Skeleton } from "@heroui/react";
+
+<Skeleton className="h-3.5 w-3/5 rounded-lg" />
 ```
 
-- `.skel` carries the shimmer and the radius. **The size comes from where it is used**, never from the class. One class, many shapes.
-- The radius is `--r-sm`, which is `8px`, the same as a button or an input, per [[uix.component.md]]. A skeleton stands in for a real box, so it must carry that box's corner exactly or the swap is visible.
-- **Do not add a second grey, a second radius, or a second animation to `.skel`.** Every skeleton in a project shimmers at one speed, or two loading regions on one screen look like two different states.
+- `Skeleton` carries the background and the animation. **The size comes from where it is used**, as a `className` such as `h-3.5 w-3/5`, never from a wrapper component. One component, many shapes.
+- **The corner is `rounded-lg`**, which is `8px`, the same as a button or an input, per [[uix.component.md]]. A skeleton stands in for a real box, so it must carry that box's corner exactly or the swap is visible. A skeleton for a mark under about 12px, or an avatar, takes the mark's shape.
+- **Do not add a second grey, a second radius, or a second animation.** Set `--skeleton-animation` once in the CSS and leave `animationType` off every skeleton, so every skeleton in a project animates at one speed and two loading regions on one screen never look like two different states. Where one shimmer should pass over a whole grid at once, HeroUI's documented form is the `skeleton--shimmer` class on the parent with `animationType="none"` on each child.
 
 ## Per Component
 
@@ -74,20 +69,29 @@ The test is whether the shape is genuinely known before the data arrives. A tabl
 
 A table skeleton renders the **real header** and skeleton rows beneath it. The header is already known, so drawing it as grey blocks throws away information the reader could have used.
 
-```html
-<div class="tablewrap">
-  <table>
-    <thead><tr><th>Name</th><th>Team</th><th>Status</th></tr></thead>
-    <tbody>
-      <!-- repeated once per row the page size will produce -->
-      <tr>
-        <td><div class="skel" style="height:14px;width:60%"></div></td>
-        <td><div class="skel" style="height:14px;width:40%"></div></td>
-        <td><div class="skel" style="height:14px;width:72px"></div></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+```tsx
+import { Skeleton, Table } from "@heroui/react";
+
+<Table>
+  <Table.ScrollContainer>
+    <Table.Content aria-label="Loading the client list" className="min-w-[600px]">
+      <Table.Header>
+        <Table.Column isRowHeader>Name</Table.Column>
+        <Table.Column>Team</Table.Column>
+        <Table.Column>Status</Table.Column>
+      </Table.Header>
+      <Table.Body>
+        {Array.from({ length: 10 }, (_, i) => (
+          <Table.Row key={i} id={i}>
+            <Table.Cell><Skeleton className="h-3.5 w-3/5 rounded-lg" /></Table.Cell>
+            <Table.Cell><Skeleton className="h-3.5 w-2/5 rounded-lg" /></Table.Cell>
+            <Table.Cell><Skeleton className="h-3.5 w-18 rounded-lg" /></Table.Cell>
+          </Table.Row>
+        ))}
+      </Table.Body>
+    </Table.Content>
+  </Table.ScrollContainer>
+</Table>
 ```
 
 - **Render the number of rows the page size will actually produce**, capped at what the viewport shows. Ten skeleton rows for a page of twenty is fine; forty is animating content nobody can see.
@@ -119,10 +123,10 @@ When a table changes page, the previous rows stay in place and the loading state
 
 - Wrap the skeleton region in `role="status"` with `aria-live="polite"`, and give it visible or screen-reader text naming what is loading, such as "Loading the client list". A grey block announces nothing on its own.
 - Mark the skeleton blocks themselves `aria-hidden="true"`, so the wait is announced once rather than as a run of empty elements.
-- **Honour reduced motion by removing the shimmer, not the block.** The block is the information; the animation is decoration:
+- **Honour reduced motion by removing the shimmer, not the block.** The block is the information; the animation is decoration. HeroUI's documentation shows no reduced-motion handling for `Skeleton`, so the project sets the documented variable:
 
 ```css
-@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root { --skeleton-animation: none; } }
 ```
 
 - Never move focus onto a skeleton, and never trap the keyboard behind one.
@@ -133,7 +137,7 @@ When a table changes page, the previous rows stay in place and the loading state
 | :- | :- |
 | Show a skeleton inside the component that is loading | Hold the whole page for one section |
 | Render the real table header above skeleton rows | Skeleton the header too |
-| Size each block where it is used | Add sizes to `.skel` |
+| Size each block where it is used | Wrap `Skeleton` in a component that fixes a size |
 | Render what one screen shows | Animate forty rows below the fold |
 | Keep rows in place on a page change | Swap back to a full skeleton on every fetch |
 | Use a spinner when the shape is unknown | Promise a layout the data will not match |
@@ -148,7 +152,7 @@ When a table changes page, the previous rows stay in place and the loading state
 | [[table.component.md]] | How a table combines this state with empty and error | Why the three are mutually exclusive and how they are guarded |
 | [[pagination.component.md]] | What the pager does while this state is showing | Why a pager reading "Page 1 of 0" beside a skeleton is a contradiction |
 | [[dashboard.component.md]] | The chart panel whose plot area this state covers | Why the title and axis labels render real |
-| [[uix.component.md]] | The tokens, the one 8px radius, and the empty state | The value a skeleton has to match, and the shimmer tokens |
+| [[uix.component.md]] | The tokens, the one 8px radius, and the empty state | The value a skeleton has to match |
 
 ## Deviations
 
@@ -166,6 +170,8 @@ If another instruction conflicts with this standard, follow this priority:
 6. Existing project conventions
 
 ## Related
+
+HeroUI v3 documentation followed by this file, through the HeroUI MCP server: `/docs/react/components/skeleton` and `/docs/react/components/table`.
 
 - [[loading.component.md]]
 - [[table.component.md]]
