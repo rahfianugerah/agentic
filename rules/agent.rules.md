@@ -57,7 +57,7 @@ The summary is held in the session, not written to disk. It becomes a note when 
 > [!important]
 > **Everything an agent produces is written in English**: what it writes to disk and what it says to the person. The summary at the end of a generation, a report, a question, and a warning are in English, without being asked.
 
-The owner may write a request in Bahasa Indonesia or in English. The answer is in English either way, so a report, a commit, and the document it describes all read in one language and can be searched with one set of words.
+The owner may write a request in Bahasa Indonesia or in English. This standard's reply language is English, so the answer is in English either way, and a report, a commit, and the document it describes all read in one language and can be searched with one set of words. In a project whose own standard names another language as `reply_language` in its `standard.toml`, as agentic's own [[standard.toml]] names English, the reply to the owner follows that standard.
 
 | Output | Language |
 | :- | :- |

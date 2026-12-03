@@ -6,17 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"$(git rev-parse --show-toplevel)\"/scripts/harness/hook.py after-edit"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"$(git rev-parse --show-toplevel)\"/scripts/harness/hook.py on-stop"
+            "command": "python \"$(git rev-parse --show-toplevel)\"/scripts/harness/hook.py after-edit --scope repo"
           }
         ]
       }
@@ -27,17 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"$(git rev-parse --show-toplevel)\"/scripts/harness/hook.py before-commit"
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"$(git rev-parse --show-toplevel)\"/scripts/harness/hook.py after-agent"
+            "command": "python \"$(git rev-parse --show-toplevel)\"/scripts/harness/hook.py before-commit --scope repo"
           }
         ]
       }

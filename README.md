@@ -4,23 +4,25 @@
 ![Conda](https://img.shields.io/badge/Conda-Miniconda-44A833?logo=anaconda&logoColor=white)
 ![Cloud Run](https://img.shields.io/badge/Cloud_Run-Deploy-4285F4?logo=googlecloud&logoColor=white)
 ![Obsidian](https://img.shields.io/badge/Obsidian-Vault-7C3AED?logo=obsidian&logoColor=white)
-![Rules](https://img.shields.io/badge/Rules-31-4C1D95)
+![Rules](https://img.shields.io/badge/Rules-32-4C1D95)
 ![Components](https://img.shields.io/badge/Components-27-4C1D95)
-![Templates](https://img.shields.io/badge/Templates-21-4C1D95)
-![Agents](https://img.shields.io/badge/Agents-17-4C1D95)
-![Skills](https://img.shields.io/badge/Skills-11-4C1D95)
+![Templates](https://img.shields.io/badge/Templates-22-4C1D95)
+![Agents](https://img.shields.io/badge/Agents-9-4C1D95)
+![Skills](https://img.shields.io/badge/Skills-12-4C1D95)
 ![Status](https://img.shields.io/badge/Status-Active-2EA043)
 
 > [!important]
-> Every personal project applies these standards. A new project follows them from the first scaffold.
+> Every personal project applies these standards, from the first scaffold. A project with a standard of its own keeps it: the agents follow whichever standard the project declares.
 
-The source of truth for how I build things: one set of standards across every project, and a shared memory every AI model can read.
+The source of truth for how I build things: one personal standard, an agent harness that works in any project on that project's own standard, and a shared memory every AI model can read.
 
 ## Overview
 
 A project accumulates decisions nobody wrote down. Six months later the conventions are gone, the reasoning is gone, and the next project starts from scratch with slightly different habits. This repository is the fix: the conventions live in one place, every project follows them, and no project invents its own.
 
 The rules here are deliberately short. A standard that costs more to follow than the mistake it prevents is a standard that gets abandoned, so each one earns its place: it exists because forgetting it has actually cost something. Every rule says why, because a rule with no reason attached is dropped the first time it is inconvenient.
+
+Beside the standard sits the harness: **12 commands and the 9 agents that nine of them launch, which work in any project on that project's own standard, with no edit to agentic per project.** Installed once for the user, the commands reach every project. Each run finds the standard it must follow, so a personal project runs on this repository's rules and a team project runs on a team's standard folder. The agent that writes a change never grades it: separate agents verify every diff.
 
 Alongside them sits a portable AI memory. An assistant with no memory relearns the same context every session; an assistant whose memory lives inside one vendor's product is a memory you lose when you switch models. So the memory is plain markdown on this machine, indexed by tools that can be rebuilt and replaced. **It is never pushed**: the standards here are shared, the memory of real projects is not.
 
@@ -30,29 +32,137 @@ The whole repository is an Obsidian vault. Open the folder and the graph is alre
 
 ```mermaid
 flowchart TD
-  S["A new personal project"] --> R["Apply the rules and the stack"]
-  R --> T["Documents start from the templates"]
-  T --> B["Agents build it on the component standards, a separate agent verifies it, reporting into report/"]
-  B --> D["Shipped with the gcp runbook"]
-  D --> J["Work journaled when it ends"]
+  S["A request, in any project"] --> C["A command, such as /agentic-orchestrate"]
+  C --> D["standard.py resolves the project's own standard"]
+  D --> B["Agents build it on that standard, and separate agents verify it"]
+  B --> R["One run report in report/, linking every agent report"]
+  R --> K["A local commit, under the standard's attribution policy"]
+  K --> J["Work journaled when it ends"]
   J --> M["Lasting findings written as memory notes"]
   M --> X["pmb digest into Cognee and Graphify"]
 ```
+
+## Roles
+
+| Command | Agent | What it does |
+| :- | :- | :- |
+| `/agentic-orchestrate` | `orchestrator` | Runs a request end to end, from intake to a local commit and one run report. Also picks the command for a task, catches the owner up, sets the model for each tier, and fits agentic to a project's standard |
+| `/agentic-create-agent` | none | Adds an engineer with its one agent, or a skill inside an engineer that exists, on the owner's request, and refuses what an engineer already does |
+| `/agentic-analyst` | `analyst` | Turns a request into requirements, the SRS draft, and acceptance criteria, before anything is built. Also reworks a request, researches an unknown or explains code, and designs a boundary, an API, a data model, or a statechart |
+| `/agentic-project-manager` | `project-manager` | Orders the tasks, each with its files, risks, and command, and keeps `docs/PRD.md`, `docs/SRS.md`, and `docs/PLAN.md` up to date. Also reports the project's status, recalls past work, keeps a debt ledger, and writes a Needs Decision report |
+| `/agentic-backend-engineer` | `backend-engineer` | Builds one backend or infrastructure task, runs a deploy only after the owner's yes, traces a backend bug to its root cause behind a failing regression test, or fixes the listed items of a Fail |
+| `/agentic-frontend-engineer` | `frontend-engineer` | The same for one frontend task, on the component library the project's standard names |
+| `/agentic-qa-engineer` | `qa-engineer` | Writes the tests a change needs. Also picks the kinds of test, and leaves a formal or an app check in the project for the code reviewer to run |
+| `/agentic-code-reviewer` | `code-reviewer` | Reviews a diff for comments that restate code, quick fixes, and dead code, and verifies it by running the checks. Also audits a folder, attacks a change, finds its blast radius, vets a measured number, cleans a path, walks a reviewer through a diff, checks prose, and reviews a pull request |
+| `/agentic-security-engineer` | `security-engineer` | Reviews a diff for security. Also checks a design before it is built, audits the codebase at a release, and keeps `SECURITY.md` |
+| `/agentic-data-scientist` | `data-scientist` | Explores data, builds one pipeline or model, and evaluates it, on the standard's AI rules and never on protected data |
+| `/agentic-verify` | none | Runs every script check of the harness in the foreground, with no agent |
+| `/agentic-review` | none | Runs the independent review of a diff: code review, verify, then security review, one after another |
+
+- **Each command is one skill in the Agent Skills format**, in `.agents/skills/agentic-<command>/`, with its procedures in `references/` and a citation for each adapted item in `references/citations.md`.
+- **The first word after a command picks its mode**, such as `/agentic-backend-engineer bug` or `/agentic-qa-engineer formal`. `/agentic-orchestrate help` picks the command for a task.
+- **Every agent belongs to exactly one command, and a command holds at most one agent.** An agent runs alone through its command; the three commands with no agent run checks or other commands.
+
+## Using It in Any Project
+
+### Install Once
+
+1. **Clone it to `~/agentic`.** Every command names `"$HOME/agentic/scripts/harness/..."`, so the folder must be there.
+2. **Generate this repository's files, check them, and turn the git hooks on:**
+
+   ```bash
+   python scripts/harness/sync_agents.py
+   python scripts/harness/sync_agents.py --check
+   git config core.hooksPath scripts/harness/githooks
+   ```
+
+3. **Install the commands and the agents for every project:**
+
+   ```bash
+   python scripts/harness/sync_agents.py --scope user
+   ```
+
+   It writes the commands into `~/.claude/skills/` and `~/.agents/skills/`, and the agents into `~/.claude/agents/` and `~/.codex/agents/`. It never touches a settings file.
+
+4. **Install the hooks, after reading what they change.** The first command is a dry run: it lists the hook entry agentic would own in `~/.claude/settings.json` and `~/.codex/hooks.json`, the before-commit attribution check, and the attribution change, and writes nothing. Run the second only once that list is what you want.
+
+   ```bash
+   python scripts/harness/sync_agents.py --scope user --install-hooks
+   python scripts/harness/sync_agents.py --scope user --install-hooks --confirm
+   ```
+
+   **`--scope user --remove-hooks` undoes it**: it takes out exactly those entries and restores the attribution value they replaced.
+
+5. **Start a new session.** The commands apply to new sessions only.
+
+No project needs a setup of its own.
+
+### Which Standard a Project Runs On
+
+Each run resolves its standard once, with `scripts/harness/standard.py`, and every agent of the run finds its rules in the result. The first match wins:
+
+1. **The project itself**, when it holds a `standard.toml` or a `rules/*.rules.md` file. This repository is one.
+2. **The folder the project's `CLAUDE.md` or `AGENTS.md` imports**, found by walking up from an `@path` line. A team project that imports a team's standard folder runs on that folder.
+3. **`~/agentic`**, for a project that names no standard.
+
+- **The security floor always also comes from `~/agentic`**: `security.rules.md`, `env.rules.md`, `secret.rules.md`, and `data.rules.md`. A project's own file can only add to it.
+- **Review and verify resolve at the base commit**, so a change cannot weaken the rules it is judged by.
+- **A rule the standard lacks is listed, never borrowed.** The agent follows the project's code there and says so, so a personal rule never leaks into a team's project.
+
+`standard.toml` declares the two values a standard otherwise leaves to prose: `reply_language`, the language of replies and reports to the owner, and `ai_attribution`, `trailer` for the one AI co-author trailer on a commit or `none` for no AI credit at all. agentic's own:
+
+```toml
+reply_language = "English"
+ai_attribution = "trailer"
+```
+
+A standard without the file needs no edit: the session reads the rule that governs each value once, and records it for the run.
+
+### One Run, One View
+
+Every run ends with one Markdown report to the owner, `report-orchestrator-to-user-<slug>-<YYYYMMDD>-<HH_MM_SS>.md` in `~/agentic/report/<project>/`, written by `run_log.py render` from [[run-report.template.md]] in the standard's reply language. It holds:
+
+- every task, with its agent, its status, its commit, and a link to its report;
+- the catch-up: what changed since the owner's last message, and what waits on the owner;
+- the decision log: each route, gate, fix round, and skipped step, with why and the evidence;
+- the walkthrough of the diff, ordered for a reviewer.
+
+**Agents return their reports inline, and the session saves each one beside the run report**, so one file leads to everything the run produced.
+
+### The Run Scripts
+
+| Script | Does |
+| :- | :- |
+| `standard.py` | Resolves the project's standard once per run, from file names and import lines only, and writes `run-<slug>-standard.json` |
+| `run_log.py` | Records every result and decision of a run, and renders the run report |
+| `hook.py` | Runs the check behind each hook event: the document and sync checks after an edit in agentic, and the attribution check before a commit |
+
+The generator, `sync_agents.py`, and the checks, `check_docs.py`, `check_attribution.py`, and `test_harness.py`, are described in [[harness/README.md]].
+
+`sync_agents.py` imports two modules that have no command of their own: `user_hooks.py` merges agentic's hook entries into the user-scope settings files, or takes them out, and `citations.py` reads the BibTeX entries of the command folders, the shared sources, and the READMEs, and checks each one.
+
+### Any Model
+
+Point the assistant at a project and give it [[CLAUDE.md]] or [[AGENTS.md]] as its entry point. `CLAUDE.md` imports `AGENTS.md`, the short handbook that points at each rule to read when it is needed, so nothing is loaded that the task does not use. The agents and the commands are generated for each tool from `.agents/`, per [[harness/README.md]].
+
+Nothing here is model-specific. A different assistant reads the same markdown and arrives at the same context, which is the entire reason the memory is files.
 
 ## Repository Contents
 
 | Contents | Description |
 | :- | :- |
-| [rules/](rules/) | How code, commits, documents, and secrets are handled. Every project follows these |
+| [rules/](rules/) | How code, commits, documents, tests, and secrets are handled. Every project on this standard follows these |
 | [ai/](ai/) | Machine learning and deep learning standards, kept separate because AI projects fail differently |
 | [component/frontend/](component/frontend/README.md) | UI component standards on HeroUI, the frontend performance budgets, and the Playwright tests |
 | [component/backend/](component/backend/README.md) | Backend performance on FastAPI and SQLAlchemy, and the pytest tests against PostgreSQL |
 | [cloud/gcp/](cloud/gcp/) | The Cloud Run deploy standard, the runbook, and the build templates |
-| [template/](template/) | Documentation templates: the READMEs, API, model card, PRD, plan, the community files, and the agent entry point |
+| [template/](template/) | Documentation templates: the READMEs, API, model card, PRD, plan, the community files, the agent entry point, and the two report templates |
 | [journal/](journal/) | One record per project per day: what was wrong, what was found, and what changed as a number |
-| [harness/](harness/README.md) | How the agent harness works: the formats, the tiers, the budgets, and how to add a tool or copy a piece into another repository |
-| [scripts/harness/](scripts/harness/) | The generator, the adapters, and the checks: sync, attribution, documents, and the fast test suite |
-| `.agents/` | The source of truth for the 17 agents, the 11 skills, a generated `/agentic-<agent>` command for each agent but the orchestrator, the hooks, and the tier to model map. Hidden in Obsidian, which skips every folder whose name starts with a dot |
+| [harness/](harness/README.md) | How the agent harness works: the agent and command formats, the brief, the tiers, the budgets, the hooks, and how to add a tool |
+| [scripts/harness/](scripts/harness/) | The generator, the adapters, the checks, and the run scripts, with the test suite in `tests/` |
+| `standard.toml` | agentic's own declaration: replies in English, and the one AI co-author trailer on a commit |
+| [[THIRD_PARTY_NOTICES.md]] | The license of every upstream source the harness adapts |
+| `.agents/` | The source of truth for the 9 agents, the 12 commands, the shared sources in `.agents/shared/`, the hooks, and the tier to model map. Hidden in Obsidian, which skips every folder whose name starts with a dot |
 | `.claude/`, `.codex/` | Generated from `.agents/` by `scripts/harness/sync_agents.py`. Never edited by hand |
 
 ### What Stays on This Machine
@@ -64,7 +174,7 @@ flowchart TD
 | `memory/` | The AI memory: notes, kept scripts, and the index that lists them | It names real projects, decisions and environments |
 | `graph/` | Code maps and graph exports a digest generates | It maps real files and functions, and every digest rebuilds it |
 | `pattern/` | Lessons lifted from real incidents, generalized | It is a working notebook, not a standard |
-| `report/` | Reports the agents write to each other and to the owner, one folder per project: `report/<project>/` | They name real projects and findings. Agents write them here, never into a project |
+| `report/` | One folder per project, `report/<project>/`: the reports agents return, which the session saves, and each run's report and run files | They name real projects and findings. The session saves them here, never into a project |
 
 On a new machine, `/pmb-init brain` scaffolds `memory/` again, and a digest rebuilds `graph/`. **Nothing backs these folders up**, so copy them somewhere you control. The rules for the memory are [[memory.rules.md]].
 
@@ -91,6 +201,7 @@ Grouped by when you reach for them, not by importance. A rule is not optional be
 | Document | Owns |
 | :- | :- |
 | [[codes.rules.md]] | The rules a tool enforces with their settings, YAGNI, KISS, DRY, no quick fix, the comment policy, directory boundaries, and the Python environment |
+| [[testing.rules.md]] | Where each kind of test lives in the stack: the tool, the folder, and the command that runs it |
 | [[database.rules.md]] | PostgreSQL and SQLAlchemy, which cases take the ORM and which take raw SQL, and the restore nobody tested |
 | [[data.rules.md]] | Four data classes: the schema is readable, rows need explicit approval, and protected data is never read |
 | [[env.rules.md]] | Why a real environment file is never read, what belongs in a table instead, and the notebook cell |
@@ -99,7 +210,7 @@ Grouped by when you reach for them, not by importance. A rule is not optional be
 | [[security.rules.md]] | The OWASP checklist, the stack controls it turns into, personal data, and the audit trail |
 | [[auth.rules.md]] | One identity source, one identity key, one swappable abstraction, and the non-human account |
 | [[repository.rules.md]] | One deployable per repository, git hygiene, and what every project documents |
-| [[stacks.rules.md]] | The stack every project starts from, and what needs a written exception |
+| [[stacks.rules.md]] | The stack every project starts from, the commands each layer runs, and what needs a written exception |
 | [[api.rules.md]] | The REST contract: the route shape, the error shape, pagination, and tool endpoints |
 | [[agent.rules.md]] | When an agent writes a memory note, and how many |
 | [[analytics.rules.md]] | Which chart a shape of data earns, the guardrails against distortion, and the no-3D gate |
@@ -118,11 +229,13 @@ Grouped by when you reach for them, not by importance. A rule is not optional be
 
 | Document | Owns |
 | :- | :- |
-| [[AGENTS.md]] | The handbook every agent reads first: the rules no tool can check, the loop, the three gates, the routing, and the skills |
-| [[harness/README.md]] | The agent and skill formats, the tiers, the budgets, the hooks, and how a tool is added |
-| [[report.rules.md]] | `report/<project>/` in the vault, the file name, the WIB timestamp, the two result formats, the levels, and the statuses |
-| [[report.template.md]] | The notes shape every report is written in |
-| [[lessons.md]] | The evidence-backed lessons the harness-improver keeps |
+| [[AGENTS.md]] | The handbook every agent reads first: the rules no tool can check, the standard each project runs on, the loop, the three gates, the commands, and the routing |
+| [[harness/README.md]] | The agent and command formats, the brief, what an agent returns, the tiers, the budgets, the hooks, and how a tool is added |
+| [[.agents/shared/run.md]] | The run protocol every command follows: the slug, the standard, the brief, saving reports, the run log, the run report, and the commit |
+| [[report.rules.md]] | `report/<project>/` in the vault, the file name, the WIB timestamp, how the session saves a report an agent returns, the run log and the run report, the levels, and the statuses |
+| [[report.template.md]] | The notes shape every agent report is returned in |
+| [[run-report.template.md]] | The one report a run gives the owner: tasks, catch-up, decision log, walkthrough, and links |
+| [[THIRD_PARTY_NOTICES.md]] | The license of each upstream source, pinned by hash |
 
 **What you build with AI:**
 
@@ -155,7 +268,8 @@ Every documentation file starts from one of these, per [[docs.rules.md]]. Keep t
 | [[prd.template.md]] | The `docs/PRD.md` every project carries, written before the code |
 | [[plan.template.md]] | The `docs/PLAN.md`: the timeline, the features with owner and status, and the done log |
 | [[license.template.md]] | The `LICENSE` file: `Proprietary`, or the full MIT text |
-| [[report.template.md]] | An agent report, written into `report/<project>/` in the vault |
+| [[report.template.md]] | An agent report, returned inline and saved by the session into `report/<project>/` in the vault |
+| [[run-report.template.md]] | The run report `run_log.py render` fills at a run's close or at a gate |
 | [[code-of-conduct.template.md]] | The `CODE_OF_CONDUCT.md` every repository carries |
 | [[security.template.md]] | The `SECURITY.md`: the private channel for a vulnerability, and the response times |
 | [[contributing.template.md]] | The `CONTRIBUTING.md`: setup, branches, commits, and pull requests |
@@ -163,8 +277,8 @@ Every documentation file starts from one of these, per [[docs.rules.md]]. Keep t
 | [[cloudbuild.frontend.template.yaml]] | The build pipeline for a static frontend |
 | [[cloudbuild.job.template.yaml]] | The build pipeline for a scheduled job |
 | [[cleanup-policy.template.json]] | The registry retention policy, identical for every project |
-| `eslint.config.template.js` | The ESLint flat config that enforces the code rules a linter can check, per [[codes.rules.md]] |
-| `ruff.template.toml` | The ruff section of `pyproject.toml` that enforces the Python code rules |
+| [[eslint.config.template.js]] | The ESLint flat config that enforces the code rules a linter can check, per [[codes.rules.md]] |
+| [[ruff.template.toml]] | The ruff section of `pyproject.toml` that enforces the Python code rules |
 
 ## Memory
 
@@ -188,6 +302,8 @@ Both are built by `plugmybrain`, whose command is `pmb`.
 
 ## Stack
 
+The stack of this personal standard. The harness names none of it: an agent reads the stack from the project's resolved `stacks.rules.md`.
+
 | Layer | Choice |
 | :- | :- |
 | Language | Python 3.13, English identifiers and English documentation |
@@ -199,11 +315,18 @@ Both are built by `plugmybrain`, whose command is `pmb`.
 | Deploy | Cloud Run by default, built by Cloud Build, images in Artifact Registry; another platform when the owner names one |
 | Vault | Obsidian, with Graphify and Cognee over the same files, built by `plugmybrain` |
 
-## Using It With a Model
+## Credits
 
-Point the assistant at this repository and give it [[CLAUDE.md]] or [[AGENTS.md]] as its entry point. `CLAUDE.md` imports `AGENTS.md`, the short handbook that points at each rule to read when it is needed, so nothing is loaded that the task does not use. The agents and skills are generated for each tool from `.agents/`, per [[harness/README.md]].
+The harness adapts skills, agent prompts, and methods from four open-source sources. **Every adaptation is rewritten for this repository; only the license texts are copied, byte for byte, in [[THIRD_PARTY_NOTICES.md]]**, which every command also carries as `references/notices.md`.
 
-Nothing here is model-specific. A different assistant reads the same markdown and arrives at the same context, which is the entire reason the memory is files.
+| Source | Author | License | What it gave |
+| :- | :- | :- | :- |
+| pstack | Lauren Tan | MIT | Principles and skills used across the commands, such as statecharts, root cause, interrogation, and the comment review |
+| Cursor's plugins: orchestrate, pr-review-canvas, create-plugin, and thermos | Cursor | MIT | The orchestrator's loop, the review walkthrough, agent and skill creation, and checks in the code and security reviews |
+| ponytail | DietrichGebert | MIT | The smallest-complete-change order for the build agents, the code review and audit, the debt ledger, and the help card |
+| Harness2 | Google Research | Apache 2.0 | The cap on always-loaded text, and the pinned hashes of the license blocks |
+
+Every adapted item has one BibTeX entry in its command's `references/citations.md`, naming the exact upstream file, and `sync_agents.py --check` fails on a command file that no entry carries.
 
 ## Index
 
@@ -237,6 +360,7 @@ Nothing here is model-specific. A different assistant reads the same markdown an
 - [[secret.rules.md]]
 - [[security.rules.md]]
 - [[stacks.rules.md]]
+- [[testing.rules.md]]
 - [[versioning.rules.md]]
 
 ### Deploy
@@ -300,6 +424,7 @@ Nothing here is model-specific. A different assistant reads the same markdown an
 - [[plan.template.md]]
 - [[license.template.md]]
 - [[report.template.md]]
+- [[run-report.template.md]]
 - [[code-of-conduct.template.md]]
 - [[security.template.md]]
 - [[contributing.template.md]]
@@ -318,17 +443,32 @@ Every note and every kept script is indexed in `memory/README.md`, grouped by ty
 
 - [[AGENTS.md]]
 - [[harness/README.md]]
-- [[lessons.md]]
+- [[.agents/shared/run.md]]
 - [[report.rules.md]]
 - [[report.template.md]]
+- [[run-report.template.md]]
+- [[THIRD_PARTY_NOTICES.md]]
 - [[rules/README.md]]
 
-The agents and the skills live in `.agents/`, which Obsidian does not index. Each folder's own `README.md` lists them, with a citation for each.
+The agents and the commands live in `.agents/`, which Obsidian does not index. Each folder's own `README.md` lists them, with a citation for each.
+
+### Scripts
+
+- [[scripts/harness/sync_agents.py]]
+- [[scripts/harness/user_hooks.py]]
+- [[scripts/harness/citations.py]]
+- [[scripts/harness/standard.py]]
+- [[scripts/harness/run_log.py]]
+- [[scripts/harness/hook.py]]
+- [[scripts/harness/check_docs.py]]
+- [[scripts/harness/check_attribution.py]]
+- [[scripts/harness/test_harness.py]]
 
 ### Configuration
 
 - [[CLAUDE.md]]
 - [[AGENTS.md]]
+- [[standard.toml]]
 
 ## Keeping It Honest
 

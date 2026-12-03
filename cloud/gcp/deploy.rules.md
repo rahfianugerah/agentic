@@ -288,6 +288,8 @@ A static bundle has no server-side process to read environment variables at runt
 
 Every `cloudbuild.yaml` builds the image, pushes it, and deploys it, in that order.
 
+**Start it from the matching template**: [[cloudbuild.service.template.yaml]] for a backend service, [[cloudbuild.frontend.template.yaml]] for a static frontend, and [[cloudbuild.job.template.yaml]] for a job. Each already carries the `_TAG` substitution, the logging mode, and the `tag-active` step.
+
 **Tag through a `_TAG` substitution**, so the same file works both for a manual submit and for a trigger that passes the short SHA.
 
 > [!danger]

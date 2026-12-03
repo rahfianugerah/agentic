@@ -4,11 +4,11 @@ import json
 
 EVENTS = {
     "after-edit": ("PostToolUse", {"matcher": "apply_patch|Edit|Write"}),
-    "on-stop": ("Stop", {}),
     "before-commit": ("PreToolUse", {"matcher": "Bash"}),
-    "after-agent": ("SubagentStop", {}),
 }
 ROOT = '"$(git rev-parse --show-toplevel)"'
+USER_HOOKS_FILE = ".codex/hooks.json"
+OWNS_ATTRIBUTION = False
 READ_ONLY = "You change no source file in this role. A report is the only file you write.\n\n"
 
 
@@ -36,16 +36,22 @@ def render_hooks(hooks, existing):
     events = {}
     for hook in hooks:
         event, group = EVENTS[hook["event"]]
-        command = hook["command"].replace("{root}", ROOT)
+        command = hook["command"].replace("{engine}", ROOT).replace("{scope}", "repo")
         events.setdefault(event, []).append({**group, "hooks": [{"type": "command", "command": command}]})
     return {"hooks": events}
+
+
+def user_group(key, command, timeout):
+    """The (event, settings group) of one owned user-scope hook, whose command the sync has already checked."""
+    event, group = EVENTS[key]
+    return event, {**group, "hooks": [{"type": "command", "command": command, "timeout": timeout}]}
 
 
 def warnings(agents, hooks):
     read_only = [agent["name"] for agent in agents if "edit" not in agent["tools"]]
     found = [
         "commit attribution has no file setting here; the commit-msg git hook enforces it",
-        "it reads skills from .agents/skills in place, so the /agentic-<agent> commands reach it only through --scope user",
+        "it reads skills from .agents/skills in place; the role commands reach it in other projects through --scope user",
     ]
     if read_only:
         found.append(f"no per-agent tool list; {len(read_only)} read-only agents are told so in their instructions instead")

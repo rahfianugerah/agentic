@@ -57,10 +57,10 @@ flowchart TD
 - **Fonts: Google Sans, and only Google Sans**, per [[uix.component.md]]. One family carries display, headings, body, UI, and numerals, with a system sans-serif fallback stack behind it.
 - **Styling: Tailwind CSS v4** through `@tailwindcss/vite`, which HeroUI requires. The CSS entry imports `tailwindcss` first and `@heroui/styles` second; the order matters. The token contract in [[uix.component.md]] maps onto HeroUI's theme variables, so a project changes a color by overriding a HeroUI variable, never by restyling a component.
 - **Themes: light and dark, both, in every project**, per [[darkmode.component.md]]. Switched with HeroUI's `useTheme`, defaulting to the system preference.
-- **Data fetching:** `@tanstack/react-query` v5 with `axios`. A project starts here rather than writing its own fetch and cache layer.
-- **State:** React context and hooks. Introduce a state management library only when complexity genuinely requires it. Do not over-engineer.
+- **Data fetching:** `@tanstack/react-query` v5 with `axios`. A project starts here rather than writing its own fetch and cache layer. **Each resource has one query key, and every write invalidates it**, so no screen shows stale data.
+- **State:** React context and hooks. Introduce a state management library only when complexity genuinely requires it, and only with the owner's approval. Do not over-engineer.
 - **Charts:** Chart.js, per [[dashboard.component.md]] and [[analytics.rules.md]].
-- **Testing:** `@playwright/test` for end-to-end flows.
+- **Testing:** `@playwright/test` for end-to-end flows, per [[testing.rules.md]].
 - **UI language:** the language the project's users speak, per [[prd.rules.md]]. Technical terms may stay in their original language.
 
 ## Database
@@ -74,6 +74,24 @@ flowchart TD
 
 - **SQLite in production.** It locks the whole database on write and does not survive multiple instances. It is fine for a local, single-user tool.
 - **Any additional engine as a primary store**, such as MongoDB, Neo4j, or Redis. Each one is another thing to back up, patch, and learn. A memory or search layer that runs on top of PostgreSQL does not replace it.
+
+## Commands
+
+The commands each layer runs, from the project root. The rules each lint command enforces are in [[codes.rules.md]].
+
+| Step | Backend | Frontend |
+| :- | :- | :- |
+| Format | `ruff format .` | None in this stack |
+| Lint autofix | `ruff check --fix .` | `npm run lint -- --fix` |
+| Lint and format check | `ruff check .` and `ruff format --check .` | `npm run lint` |
+| Type check | `mypy`, where the project runs it | `npx tsc -b` |
+| Build | `docker build .`, from the root `Dockerfile`, per [[deploy.rules.md]] | `npm run build`, which runs `tsc -b` and then `vite build` |
+| Test | `pytest` | `npx playwright test` |
+
+- **A build finishes with the command that writes files**: `ruff format .` on the backend, `npm run build` on the frontend. Both change or produce files, so neither counts as a check; the check, type check, and test rows decide whether a change passes.
+- **An autofix keeps only what the tool fixed.** A lint error the tool cannot fix is reported, never silenced.
+- **`npx tsc --noEmit` at the root checks nothing.** A Vite project's root `tsconfig.json` lists no files, only references to `tsconfig.app.json` and `tsconfig.node.json`, so the command exits 0 having read no file. `npx tsc -b` follows the references.
+- `bash scripts/test-all.sh` runs every suite, and [[testing.rules.md]] says where each kind of test lives and how to run one alone.
 
 ## AI and Model Usage
 
@@ -142,5 +160,6 @@ A direct user instruction must not override security or privacy requirements. If
 - [[media.rules.md]]
 - [[repository.rules.md]]
 - [[security.rules.md]]
+- [[testing.rules.md]]
 - [[uix.component.md]]
 - [[darkmode.component.md]]

@@ -1,5 +1,6 @@
 [budget]
 agents_md_max_lines = 150
+agents_md_max_chars = 10000
 agent_max_lines = 120
 skill_max_lines = 150
 agent_description_max_chars = 400
@@ -11,6 +12,7 @@ agents_dir = ".claude/agents"
 skills_dir = ".claude/skills"
 hooks_file = ".claude/settings.json"
 user_agents_dir = "~/.claude/agents"
+user_hooks_file = "~/.claude/settings.json"
 user_skills_dir = "~/.claude/skills"
 
 [targets.claude.models]
@@ -24,9 +26,24 @@ agents_dir = ".codex/agents"
 skills_dir = ""
 hooks_file = ".codex/hooks.json"
 user_agents_dir = "~/.codex/agents"
+user_hooks_file = "~/.codex/hooks.json"
 user_skills_dir = "~/.agents/skills"
 
 [targets.codex.models]
 deep = "gpt-6.2-astra"
 build = "gpt-6.2-sol"
 fast = "gpt-6-luna"
+
+[shared]
+"references/run.md" = { source = ".agents/shared/run.md", roles = "*" }
+"references/notices.md" = { source = "THIRD_PARTY_NOTICES.md", roles = "*" }
+"references/root-cause.md" = { source = ".agents/shared/root-cause.md", roles = ["backend-engineer", "frontend-engineer"] }
+"references/smallest-change.md" = { source = ".agents/shared/smallest-change.md", roles = ["backend-engineer", "frontend-engineer", "qa-engineer", "data-scientist"] }
+"references/review-bots.md" = { source = ".agents/shared/review-bots.md", roles = ["code-reviewer", "security-engineer"] }
+
+# sha256 of each section's fenced license block in THIRD_PARTY_NOTICES.md, with LF line endings and one final newline.
+[provenance]
+"pstack" = "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e"
+"Cursor plugins" = "702f5f331b56aff0e33d8c7826df5202559f894145eb70355c6477b55b5bb8a0"
+"Harness2" = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+"ponytail" = "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab"

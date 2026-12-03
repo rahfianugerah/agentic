@@ -36,6 +36,7 @@ Every rule file in this folder owns one subject and is named `<subject>.rules.md
 | [[security.rules.md]] | The OWASP checklist, the stack controls it turns into, personal data, and the audit trail |
 | [[srs.rules.md]] | The numbered, checkable requirements that follow the PRD and precede the code |
 | [[stacks.rules.md]] | The stack every project starts from, and what needs a written exception |
+| [[testing.rules.md]] | Where each kind of test lives in this stack: the tool, the folder, and the command that runs it |
 | [[versioning.rules.md]] | Semantic Versioning: which commit raises MAJOR, MINOR, or PATCH, the reset, version 0, and the tag on `main` |
 
 ## Citations
@@ -257,6 +258,13 @@ Each entry credits where the idea came from: the publisher of an outside standar
   url={https://github.com/rahfianugerah/agentic}
 }
 
+@misc{rule_testing_rules,
+  title={testing.rules.md},
+  author={rahfianugerah},
+  year={2026},
+  url={https://github.com/rahfianugerah/agentic}
+}
+
 @misc{rule_versioning_rules,
   title={Semantic Versioning 2.0.0},
   author={Tom Preston-Werner},
@@ -293,3 +301,9 @@ Each entry credits where the idea came from: the publisher of an outside standar
   url={https://github.com/rahfianugerah/agentic}
 }
 ```
+
+## Related
+
+- [[component/backend/README.md]]
+- [[component/frontend/README.md]]
+- [[ai/README.md]]

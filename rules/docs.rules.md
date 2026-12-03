@@ -39,7 +39,7 @@ flowchart TD
 
 ## Checked by Script
 
-`scripts/harness/check_docs.py` enforces every rule in this table, and the `after-edit` hook runs it on each changed file. Run it by hand with `--changed`, `--all`, or a list of paths. A rule in this table is not repeated below.
+[[scripts/harness/check_docs.py]] enforces every rule in this table, and the `after-edit` hook runs it on each changed file inside agentic, saved reports included. Run it by hand with `--changed`, `--all`, `--reports`, or a list of paths. A rule in this table is not repeated below.
 
 | Rule | Check |
 | :- | :- |
@@ -55,11 +55,13 @@ flowchart TD
 | A tagged document has `> Up: [[...]]` as its first line after the frontmatter | `breadcrumb` |
 | A rule, component, runbook, or template has a `## Workflow` section holding a `mermaid` diagram | `workflow` |
 | Every `[[wikilink]]` names a file in the vault and carries its extension. Links into `memory/`, `graph/`, `pattern/`, and `report/` are skipped | `wikilink` |
+| A document wikilinks each code, config, or data file of the vault it names in code, such as a `.py`, `.json`, `.xml`, or `.toml` file, by its path and extension, such as `[[scripts/harness/check_docs.py]]`, in the text or under `## Related`, so the graph shows what the document is about. A JSON or XML file cannot hold a wikilink, so the Markdown beside it links it, per [[report.rules.md]]: a saved report links every file beside it whose name is its own base name plus `-` | `code-link` |
+| A saved report, a `report-*.md` file under `report/`, opens with exactly `> Up: [[report.rules.md]]`, holds a wikilink, and ends with a `## Related` section that holds wikilinks, per [[report.rules.md]] | `up-link`, `linked`, `related` |
 | A project document's Table of Contents links every `##` heading, and every entry names one | `toc` |
 | No filler outside a quotation: "basically", "simply", "in order to", "it should be noted that" | `filler` |
 | A count badge in the vault `README.md` equals the files it counts. `Rules`: every `.md` in `rules/`. `Components`: every `.md` under `component/`. `Templates`: every `*.template.*` under `template/` and `cloud/`. `Agents`: every `.md` in `.agents/agents/`. `Skills`: every `SKILL.md` in `.agents/skills/`. `README.md` is never counted | `badge-count` |
 
-Agent prompts under `.agents/`, `.claude/`, and `.codex/`, and the root `AGENTS.md` and `CLAUDE.md`, get `banned-char` only. `memory/`, `graph/`, `pattern/`, and `report/` are never checked. A new mechanical rule goes into the script and this table in one commit, and `--self-test` still passes.
+Generated files under `.claude/` and `.codex/` get `banned-char` only. Agent and role files under `.agents/`, and the root `AGENTS.md` and `CLAUDE.md`, get `banned-char`, `wikilink`, `code-link`, `linked`, and `up-link`, which asks for a `> Up: [[...]]` first body line, and `.agents/` also gets `engine-link`, per [[harness/README.md]]. A saved report gets the saved-report row and `code-link`. `memory/`, `graph/`, and `pattern/` are never checked. A new mechanical rule goes into the script and this table in one commit, and `--self-test` still passes.
 
 ## Language
 
@@ -80,7 +82,7 @@ Every output is in English: documents, headings, comments, commits, identifiers,
 - No co-author trailer naming a tool or a model other than that one. A human collaborator's trailer is governed by [[commit.rules.md]].
 - No session link, and no tool-specific marker or watermark in a generated file.
 
-`scripts/harness/check_attribution.py` and the `commit-msg` git hook enforce it.
+[[scripts/harness/check_attribution.py]] and the `commit-msg` git hook enforce it.
 
 **Citing the source of an idea is not attribution, and it is expected.** The README of `rules/`, of `.agents/agents/`, and of `.agents/skills/` carries a `## Citations` section with one BibTeX entry per item:
 
@@ -166,6 +168,7 @@ Every `README.md`, `API.md`, and `MODEL.md` ends with **Known Limitations**: wha
 - Never add a section, appendix, summary, or note the template lacks, never remove a required one, and never invent a detail the repository does not support.
 - Read `.env.example` for variables, never a real environment file, per [[env.rules.md]].
 - A project's `deploy.cloud.md` uses [[deploy.cloud.md]] as its template: same numbering, names, and order, with an unused section kept and marked by a status indicator.
+- [[run-report.template.md]] is the one template with no frontmatter and no Workflow section, because `render` in [[scripts/harness/run_log.py]] copies every line of it into the run report, as [[report.rules.md]] states.
 
 ## Formatting
 
@@ -226,6 +229,7 @@ Never color a paragraph, a heading, a command, or source code.
 The vault is an Obsidian vault, and so is the local memory, per [[memory.rules.md]].
 
 - A wikilink carries the extension, `[[commit.rules.md]]`, so it still means something outside Obsidian.
+- A wikilink to a code, config, or data file, such as `[[scripts/harness/check_docs.py]]`, shows in Obsidian's graph only with **Detect all file extensions** turned on, under Settings > Files and links.
 - A callout marks the one thing on a page a reader must not miss, per [[callout.rules.md]].
 - Badges follow [[badge.rules.md]].
 
