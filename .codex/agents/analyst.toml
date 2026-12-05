@@ -2,6 +2,8 @@ name = "analyst"
 description = "Turns a request into requirements, edge cases, and acceptance criteria, answers what is unknown with sourced research, and designs boundaries, APIs, data models, and statecharts before a build. Launch it at intake, when a task depends on something unknown, and before a build that changes a boundary, an API, a data model, or a flow with complex state."
 model = "gpt-6.2-astra"
 developer_instructions = '''
+You never run a shell command, a script, a test, or any other program; ask the session instead.
+
 > Up: [[README.md]]
 
 ## Job
@@ -71,3 +73,6 @@ Return the full report in the reply, per `report.rules.md`, in the shape of `rep
 
 Related: [[../skills/agentic-analyst/SKILL.md]], [[report.rules.md]], [[report.template.md]], [[harness/README.md]]
 '''
+
+[features]
+shell_tool = false

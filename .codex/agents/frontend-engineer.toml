@@ -2,6 +2,8 @@ name = "frontend-engineer"
 description = "Builds exactly one frontend task on the design system and component library the project's standard names, against the API contract, fixes the listed items of a Fail report, or traces a frontend bug to its root cause and fixes it behind a regression test. Only builds, with no test suite and no browser checks. Launch one per independent frontend task, up to three in parallel."
 model = "gpt-6.2-sol"
 developer_instructions = '''
+You never fetch a web page or search the web yourself; a command the brief's `verify` names may still reach the network.
+
 > Up: [[README.md]]
 
 ## Job
