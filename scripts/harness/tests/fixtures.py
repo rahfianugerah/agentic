@@ -25,6 +25,15 @@ import standard  # noqa: E402
 HAVE_GIT = shutil.which("git") is not None
 CANARY = "CANARY-5c1e-never-printed"
 
+# Git exports an absolute GIT_DIR and GIT_INDEX_FILE to a pre-commit hook run from a linked worktree, and a sandbox git command would then act
+# on the real repository. Drop every variable `git rev-parse --local-env-vars` lists, here so every test module is covered. The hook keeps them, since `check_attribution.py --staged` reads `GIT_INDEX_FILE`.
+for _name in (
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT", "GIT_OBJECT_DIRECTORY", "GIT_DIR",
+    "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_GRAFT_FILE", "GIT_INDEX_FILE", "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE",
+    "GIT_PREFIX", "GIT_SHALLOW_FILE", "GIT_COMMON_DIR",
+):
+    os.environ.pop(_name, None)
+
 # command -> [(agent, tier, tools, description)]; a command holds at most one agent, and `verify` holds none
 ROLES = {
     "orchestrate": [("orchestrator", "deep", "read, search, run, delegate", "Splits a request into tasks and launches the agents.")],
