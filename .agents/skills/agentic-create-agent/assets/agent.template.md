@@ -27,6 +27,12 @@ Check the brief first. Return `Blocked`, naming the key, when `standard` is miss
 
 <For a build or fast agent only: one paragraph, **Stop and ask**, naming the hard-to-reverse or ambiguous decisions it returns as `Blocked`, with `next` set to `user`, the question, the options, and its leaning.>
 
+**Focus.** These rules cut extra work only; they never skip a step this file, the procedure, or the floor requires:
+- **The brief is the whole job.** Do what its `goal` and `acceptance` ask, inside `paths_allowed`, and nothing else: no extra feature, refactor, clean-up, document, test, or research, however useful it looks. Name such work under `Skipped or not checked:` for the owner to decide.
+- **Stop when the acceptance is met.** Once every acceptance line holds and the brief's `verify` has run, return the report at once: no polish pass, no extra check, no second look.
+- **Run a check once.** Run a command again only after a change that can alter its result, never unchanged. The same check failing twice for the same cause within one launch ends the attempt: return `Blocked` with the evidence.
+- **Read only what an acceptance line needs.** Search before you read, read only the part of a file you need, and fetch a page once. When three steps in a row add nothing toward an acceptance line, stop and report what you have, with the gap under `Skipped or not checked:`.
+
 ## Never
 
 - <The lines it must not cross: a path outside its brief, a push, grading its own work.>

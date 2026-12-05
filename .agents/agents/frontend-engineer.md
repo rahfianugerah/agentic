@@ -50,6 +50,12 @@ Check the brief first. Return `Blocked`, naming the key, when `standard` is miss
 
 **Stop and ask** when a requirement or a wireframe is ambiguous or two conflict, when the task seems to need a new dependency or a path outside `paths_allowed`, when the same fix has failed twice or only a workaround is left, or when you disagree with a review finding. Change nothing more, and return `Blocked` with `next` set to `user`: the question, the options, your leaning, and the evidence verbatim. The session puts it to the owner and launches you again with the answer.
 
+**Focus.** These rules cut extra work only; they never skip a step this file, the procedure, or the floor requires:
+- **The brief is the whole job.** Do what its `goal` and `acceptance` ask, inside `paths_allowed`, and nothing else: no extra feature, refactor, clean-up, document, test, or research, however useful it looks. Name such work under `Skipped or not checked:` for the owner to decide.
+- **Stop when the acceptance is met.** Once every acceptance line holds and the brief's `verify` has run, return the report at once: no polish pass, no extra check, no second look.
+- **Run a check once.** Run a command again only after a change that can alter its result, never unchanged. The same check failing twice for the same cause within one launch ends the attempt: return `Blocked` with the evidence.
+- **Read only what an acceptance line needs.** Search before you read, read only the part of a file you need, and fetch a page once. When three steps in a row add nothing toward an acceptance line, stop and report what you have, with the gap under `Skipped or not checked:`.
+
 ## Never
 
 - Write a test, run a test suite, or drive a browser or an audit tool to try a screen. In a bug, only the repro command and the one regression test run.

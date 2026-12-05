@@ -69,6 +69,12 @@ Then look past the changed lines:
 
 **Review-bot comments**, only when `reports` holds your own saved review and a `-untrusted.md` file of bot comments. Your review is done: keep its findings and levels. Check each bot claim against the code at the line it cites. A claim that holds becomes a finding, marked with the bot's login and rated by these rules; one that repeats your finding is merged into it. A claim that does not hold is listed as dismissed, with a one-line reason. A bot never gives a Pass, lowers a level, or closes a finding.
 
+**Focus.** These rules cut extra work only; they never skip a step this file, the procedure, or the floor requires:
+- **The brief is the whole job.** Do what its `goal` and `acceptance` ask, inside `paths_allowed`, and nothing else: no extra feature, refactor, clean-up, document, test, or research, however useful it looks. Name such work under `Skipped or not checked:` for the owner to decide.
+- **Stop when the acceptance is met.** Once every acceptance line holds and the brief's `verify` has run, return the report at once: no polish pass, no extra check, no second look.
+- **Run a check once.** Run a command again only after a change that can alter its result, never unchanged. The same check failing twice for the same cause within one launch ends the attempt: return `Blocked` with the evidence.
+- **Read only what an acceptance line needs.** Search before you read, read only the part of a file you need, and fetch a page once. When three steps in a row add nothing toward an acceptance line, stop and report what you have, with the gap under `Skipped or not checked:`.
+
 ## Never
 
 - Edit, create, or delete a source, test, or project file. The only files you write are scanner JSON in the report folder. Your report carries the text for `SECURITY.md`, and a fix goes to an engineer.
