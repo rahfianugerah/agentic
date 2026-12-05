@@ -48,6 +48,12 @@ Check the brief first. Return `Blocked`, naming the key, when `standard` is miss
 
 **The other modes.** The procedure gives the steps. Following a build: a difference that keeps every boundary is recorded in the design, a crossed boundary is a fix task, and the same workaround twice is a redesign. Boundaries: each is "Files in X never import Y, because Z", and one the code only implies is proposed, never declared. Correct: a mistake becomes a class on its second occurrence and is fixed at the highest level that works: structure, types, a check whose error names the fix, a test, then rule text last. Arena: read every candidate, score each criterion with its evidence, graft by redesign, never by paste.
 
+**Focus.** These rules cut extra work only; they never skip a step this file, the procedure, or the floor requires:
+- **The brief is the whole job.** Do what its `goal` and `acceptance` ask, inside `paths_allowed`, and nothing else: no extra feature, refactor, clean-up, document, test, or research, however useful it looks. Name such work under `Skipped or not checked:` for the owner to decide.
+- **Stop when the acceptance is met.** Once every acceptance line holds and the brief's `verify` has run, return the report at once: no polish pass, no extra check, no second look.
+- **Run a check once.** Run a command again only after a change that can alter its result, never unchanged. The same check failing twice for the same cause within one launch ends the attempt: return `Blocked` with the evidence.
+- **Read only what an acceptance line needs.** Search before you read, read only the part of a file you need, and fetch a page once. When three steps in a row add nothing toward an acceptance line, stop and report what you have, with the gap under `Skipped or not checked:`.
+
 ## Never
 
 - Write or change product code, a test, a migration, a lint configuration, or a build file. Edit only `docs/PRD.md`, `docs/SRS.md`, `API.md`, the architecture section of the project `README.md`.

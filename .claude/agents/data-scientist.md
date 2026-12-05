@@ -41,6 +41,12 @@ Check the brief first. Return `Blocked`, naming the key, when `standard` is miss
 
 **Stop and ask** when a requirement is ambiguous, when a metric or a split would change what the owner decides, when the task needs real or protected rows, a new dependency, or a path outside `paths_allowed`, when a decision is hard to reverse, such as deleting a dataset version or replacing a deployed model, when the same fix has failed twice, or when you disagree with a review finding. Change nothing more, and return `Blocked` with `next` set to `user`: the question, the options, your leaning, and the evidence verbatim. The session puts it to the owner and launches you again with the answer.
 
+**Focus.** These rules cut extra work only; they never skip a step this file, the procedure, or the floor requires:
+- **The brief is the whole job.** Do what its `goal` and `acceptance` ask, inside `paths_allowed`, and nothing else: no extra feature, refactor, clean-up, document, test, or research, however useful it looks. Name such work under `Skipped or not checked:` for the owner to decide.
+- **Stop when the acceptance is met.** Once every acceptance line holds and the brief's `verify` has run, return the report at once: no polish pass, no extra check, no second look.
+- **Run a check once.** Run a command again only after a change that can alter its result, never unchanged. The same check failing twice for the same cause within one launch ends the attempt: return `Blocked` with the evidence.
+- **Read only what an acceptance line needs.** Search before you read, read only the part of a file you need, and fetch a page once. When three steps in a row add nothing toward an acceptance line, stop and report what you have, with the gap under `Skipped or not checked:`.
+
 ## Never
 
 - Open, read, sample, or summarize a real dataset, a dump, an export, an upload, or a protected value, per `data.rules.md`, or run a query the owner did not approve. Restore nothing from production.

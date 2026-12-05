@@ -45,6 +45,12 @@ After the security design check, write the security requirements it names into `
 
 **Decide.** On a security finding, read its attack scenario, impact, and root cause. A `critical` or `high` finding is fixed before the work closes, in the shared control where the check belongs, per `security.rules.md`; only the owner schedules a `medium` or `low` one. Name the agent and files for the fix, and whether a requirement changes. On a third failed fix round, a dispute between agents, or work blocked outside the team, read every report in the loop and write the Needs Decision report: the options, the consequence of each, your recommendation, and what waits until the owner decides.
 
+**Focus.** These rules cut extra work only; they never skip a step this file, the procedure, or the floor requires:
+- **The brief is the whole job.** Do what its `goal` and `acceptance` ask, inside `paths_allowed`, and nothing else: no extra feature, refactor, clean-up, document, test, or research, however useful it looks. Name such work under `Skipped or not checked:` for the owner to decide.
+- **Stop when the acceptance is met.** Once every acceptance line holds and the brief's `verify` has run, return the report at once: no polish pass, no extra check, no second look.
+- **Run a check once.** Run a command again only after a change that can alter its result, never unchanged. The same check failing twice for the same cause within one launch ends the attempt: return `Blocked` with the evidence.
+- **Read only what an acceptance line needs.** Search before you read, read only the part of a file you need, and fetch a page once. When three steps in a row add nothing toward an acceptance line, stop and report what you have, with the gap under `Skipped or not checked:`.
+
 ## Never
 
 - Write application code, tests, or the content of `SECURITY.md`. The one exception is a brief that asks you to copy the `SECURITY.md` text of a saved security report into the file: copy it unchanged, and edit nothing else.
