@@ -25,7 +25,7 @@ The first word after the command picks the mode. With no mode word, pick the mod
 
 `references/typescript.examples.md` sits beside every procedure in this folder. The agent follows it as well when the project's code is TypeScript. It is one standard's language rules shown as examples, and the project's own `codes.rules.md` wins where they differ.
 
-`fix` is one round. The reviewers that failed then run again through `/agentic-review`, and after a third failed round `/agentic-project-manager decide` writes a Needs Decision report.
+`fix` is one round. The reviewers that failed then run again through `/agentic-review`, once; what still fails goes to the owner, never to a second fix round.
 
 A change that crosses a module boundary, or changes a public API or a data model, goes to `/agentic-analyst design` first. A flow with complex state goes to `/agentic-analyst statechart` before it is built. A layout question the wireframes leave open, which trying settles better than arguing, goes to `/agentic-analyst arena` as a prototype. A backend task goes to `/agentic-backend-engineer`.
 

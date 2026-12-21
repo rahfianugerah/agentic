@@ -16,7 +16,7 @@ A scripted way to drive the real app and prove behaviour the way a user meets it
 
 | Mode | Launches, in order |
 | :- | :- |
-| `app-check`, no `verification/app/VERIFY.md` yet | `qa-engineer` on "Create", with `verification/app/` as `paths_allowed`. `/agentic-code-reviewer verify` then runs the new check end to end; a `Fail` there comes back to `qa-engineer` with the saved report, at most three rounds |
+| `app-check`, no `verification/app/VERIFY.md` yet | `qa-engineer` on "Create", with `verification/app/` as `paths_allowed`. `/agentic-code-reviewer verify` then runs the new check end to end; a `Fail` there comes back to `qa-engineer` with the saved report, in one fix round |
 | `app-check`, with a `VERIFY.md` | Nothing to write: `/agentic-code-reviewer verify` drives the features to prove, named in its `acceptance` |
 | `app-check maintain` | `qa-engineer` on "Maintain: Read", one per feature file, at most three at once; then one `qa-engineer` on "Maintain: Live"; then `qa-engineer` on "Maintain: Fix"; then `/agentic-code-reviewer verify` drives each fixed feature |
 

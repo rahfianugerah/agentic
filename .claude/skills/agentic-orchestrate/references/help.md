@@ -30,7 +30,7 @@ The `help` mode answers a question about agentic and hands the owner a prompt to
 | Know how a library or an API behaves, or find prior art | `/agentic-analyst research` |
 | Know how code works, why it is shaped so, or hear it explained plainly | `/agentic-analyst research how`, `why`, `teach` |
 | Recover past work on a topic, or see where the project stands | `/agentic-project-manager recall`, `status` |
-| Settle a security finding, a third failed fix round, or two agents who disagree | `/agentic-project-manager decide` |
+| Settle a security finding, findings still open after the fix round, or two agents who disagree | `/agentic-project-manager decide` |
 | Settle a module shape, an API, or a data model | `/agentic-analyst design` |
 | Keep a design true while the build fills it in | `/agentic-analyst follow` |
 | Get several designs and graft the best parts | `/agentic-analyst arena` |
@@ -124,7 +124,7 @@ A principle's name redirects a run in one phrase, such as "apply prove it works:
 | :- | :- |
 | A role command does not appear in another project | `setup`: run the user-scope sync, then start a new session |
 | A new model choice had no effect | The model map applies to new sessions. Start one |
-| Runs cost more than expected | Lower the budget in the request, or give the `build` and `fast` tiers cheaper models through `setup`. Save the full loop for work that needs it |
+| Runs cost more than expected | Give the `build` and `fast` tiers cheaper models through `setup`. Save the full loop for work that needs it |
 | Parallel agents overwrote each other | Give each its own worktree. No two briefs share a path |
 | The reply claims success from a green build | Ask for the real command, the flow, or the stored value |
 

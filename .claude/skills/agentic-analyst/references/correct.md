@@ -15,7 +15,7 @@ Find the mistakes agents keep making in a project, and change the project so the
    gh api "repos/{owner}/{repo}/pulls/comments?sort=created&direction=desc&per_page=100" --jq '.[] | {path, line, user: .user.login, body}'
    ```
 
-   Skip the second command where the project has no remote on GitHub. Then save the owner's corrections from this conversation, in your own words, as a second report, and collect the paths of this project's `Fail` reports in `~/agentic/report/<project>/`, above all those that took three fix rounds.
+   Skip the second command where the project has no remote on GitHub. Then save the owner's corrections from this conversation, in your own words, as a second report, and collect the paths of this project's `Fail` reports in `~/agentic/report/<project>/`, above all those still failing after the fix round.
 2. **Launch `analyst`** with `procedure` set to this file, section Find the Classes, and every saved path in `reports`. Its `paths_allowed` is empty, unless the owner asked for the rule table in the project's agent instructions: then that one file.
 3. **Gate.** A class whose fix is rule text, or that needs a boundary the owner has not declared, waits for the owner. The other classes go on.
 4. **Build one class per task**, most frequent first, one commit each, at most three at once and never two on one file. The agent is the one that owns the layer of the fix: the engineer of that side for structure, types, or a lint rule, `qa-engineer` for a test, and `/agentic-backend-engineer infra` for a CI step. Each brief sets `procedure` to this file, section Build and Prove, with the analyst's report in `reports`.

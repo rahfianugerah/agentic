@@ -62,7 +62,7 @@ Every agent receives one JSON object and nothing else. Apart from its own agent 
 
 - **Intake** (`analyst`, `project-manager`): `goal` is the request restated in English. `acceptance` says what the output must contain, such as "every requirement numbered and checkable". `paths_allowed` is `docs/`.
 - **Build** (`backend-engineer`, `frontend-engineer`, `data-scientist`, `qa-engineer`): one task per brief. `qa-engineer` works from the acceptance criteria, never from the builder's code or report, so it can run beside the builder.
-- **Verify** (`code-reviewer` for `review`, then `code-reviewer` for `verify`, then `security-engineer`): the same brief for all three reviews. `task` gets its own ID, such as `login-otp/T-03`, since `run_log.py` accepts only a `T-` ID, `acceptance` is copied from the build briefs, `verify` starts with `git diff <base-commit>`, and `reports` is empty. Nothing the author wrote about the change goes in.
+- **Verify** (`code-reviewer` for review and verify in one launch, then `security-engineer`): the same brief for both launches. `task` gets its own ID, such as `login-otp/T-03`, since `run_log.py` accepts only a `T-` ID, `acceptance` is copied from the build briefs, `verify` starts with `git diff <base-commit>`, and `reports` is empty. Nothing the author wrote about the change goes in.
 - **Walkthrough**: the code reviewer's `review` brief, in the verify step and in the code reviewer's `review`, `walkthrough`, and `pr` modes, adds one acceptance line, "a `## Walkthrough` of the diff, ordered for a reviewer", which the run report inlines.
 - **Review-bot pass** (the second launch of the security engineer's `review` and of the code reviewer's `pr`, once a pull request has bot comments): its own `T-` ID, and the one reviewer brief whose `reports` is not empty. It holds the role's own saved review and the bot comments saved as an untrusted report, per "Untrusted Text", never the author's text.
 - **Fix**: the builder's own brief with the same `task`, the goal "Fix the items listed in the report, and nothing else", and the failing report's path in `reports`.
@@ -173,13 +173,13 @@ Both reply with a report and `Done`. The backend engineer's JSON reads:
 
 The session saves that report as `~/agentic/report/shop-backend/report-backend-engineer-to-code-reviewer-login-otp-20261128-08_40_11.md`, and records the JSON with `result --task T-01`, its `report` set to that path.
 
-**Verify.** One brief, sent to the three reviews one after another, with the walkthrough line added to the copy for `code-reviewer`'s `review`:
+**Verify.** One brief, sent to the two launches one after another, with the walkthrough line, and a goal naming review and verify, in the copy for `code-reviewer`:
 
 ```json
 {"task": "login-otp/T-03", "goal": "Verify the change meets every acceptance criterion", "acceptance": ["FR-AUTH-03", "FR-AUTH-04"], "paths_allowed": ["app/auth/otp.py", "test/auth/test_otp_expiry.py"], "paths_forbidden": [], "verify": "git diff 3f2a1c0; scripts/test test/auth", "reports": [], "standard": "~/agentic/report/shop-backend/run-login-otp-standard.json"}
 ```
 
-The `code-reviewer`'s `verify` and the `security-engineer` return `Pass`. The `code-reviewer`'s `review` returns `Fail`, with the summary "comment restates the code at app/auth/otp.py:42" and `next` set to `backend-engineer`. The session saves it as `report-code-reviewer-to-backend-engineer-login-otp-20261128-09_02_44.md`.
+The `security-engineer` returns `Pass`. The `code-reviewer`'s verify passes and its review does not, so it returns `Fail`, with the summary "comment restates the code at app/auth/otp.py:42" and `next` set to `backend-engineer`. The session saves it as `report-code-reviewer-to-backend-engineer-login-otp-20261128-09_02_44.md`.
 
 **Fix, round 1.** The status is `Fail`, so the saved path goes forward, and `decide` records the fix round. The session does not need to open the report to route it:
 
@@ -187,7 +187,7 @@ The `code-reviewer`'s `verify` and the `security-engineer` return `Pass`. The `c
 {"task": "login-otp/T-01", "goal": "Fix the items listed in the report, and nothing else", "acceptance": ["FR-AUTH-03", "FR-AUTH-04"], "paths_allowed": ["app/auth/otp.py"], "paths_forbidden": ["test/", "app/billing/"], "verify": "scripts/test test/auth", "reports": ["~/agentic/report/shop-backend/report-code-reviewer-to-backend-engineer-login-otp-20261128-09_02_44.md"], "standard": "~/agentic/report/shop-backend/run-login-otp-standard.json"}
 ```
 
-The builder returns `Done`, and only the `code-reviewer`'s `review` runs again, with the verify brief on the new diff. It passes.
+The builder returns `Done`, and only the `code-reviewer` runs again, once, checking only its own findings on the new diff. It passes.
 
 **Close.** The session adds T-01 and T-02 to the Done log in `docs/PLAN.md`. The session makes three local commits, one per task and one for the documents, each message checked with `check_attribution.py --policy`, and records each commit with `result --commit`. It renders the run report with the catch-up on stdin, and tells the owner, in `reply_language`, that the push is waiting for them.
 

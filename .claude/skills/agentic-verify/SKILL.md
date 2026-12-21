@@ -1,6 +1,6 @@
 ---
 name: agentic-verify
-description: Runs every check of the harness in the foreground and reports each result line, with no agent and no launch of one. Runs, in order, check_docs.py --all, check_docs.py --reports, sync_agents.py --check, check_attribution.py --all, and test_harness.py. Use when the owner types /agentic-verify, before a commit, or at the close of a run. It judges no diff, which is /agentic-review.
+description: Runs every check of the harness in the foreground and reports each result line, with no agent and no launch of one. Runs, in order, check_docs.py --all, check_docs.py --reports, sync_agents.py --check, check_attribution.py --all, and test_harness.py. Use when the owner types /agentic-verify, or before a commit to agentic itself; never as a step of a project's run. It judges no diff, which is /agentic-review.
 ---
 
 > Up: [[../README.md]]

@@ -41,7 +41,7 @@ On every built change, `/agentic-review` runs `review` here after the code revie
 5. **Launch** `security-engineer`.
 6. **Save, record, and route** the reply, per `references/run.md`:
    - A `critical` finding: tell the owner at once, in one line naming the saved report. The rest of the work carries on.
-   - `Fail`, with `next` set to `project-manager`: stop, and name `/agentic-project-manager decide`. The fix then goes to `/agentic-backend-engineer bug`, `/agentic-frontend-engineer bug`, or `/agentic-backend-engineer fix` for infrastructure, and back to `review`.
+   - `Fail`, with `next` set to the engineer that owns the file: each open `critical` or `high` finding goes straight to that engineer's `fix` mode, in the run's one fix round, then back to `review` once. A `medium` or `low` finding never fails the review; it is listed for the owner, and `/agentic-project-manager decide` settles it only when the owner asks.
    - `Done` after a design check, with `next` set to `project-manager`: stop, and name `/agentic-project-manager plan`, which writes the requirements into `docs/SRS.md` as `NFR-SEC-<NN>`.
    - `Done` after `security-md`, with `next` set to `project-manager`: launch it, per "SECURITY.md".
    - `Pass`, or `next` set to `user` or `none`: go on to the close.

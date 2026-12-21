@@ -31,7 +31,6 @@ This harness runs at most three build agents at once, so an arena never has more
    - Write the rubric: three to six criteria for this task, each true or false or a measured number. It is for picking, and no candidate sees it.
    - Name the `verify` command whose output decides every criterion that can be run.
    - Record the rubric with `decide` before the launch, so nothing is bent to fit a result.
-   - Confirm that the cost, about one build per candidate, fits the run's token budget.
 2. **Fan out.** Launch every candidate in one message. Each has its own task ID, such as `T-04` to `T-06`, and the same `goal`, `acceptance`, and `verify`. Add two lines to each `acceptance`:
    - "The report names the alternatives considered, and why each was rejected."
    - "The report shows, for each acceptance line, the file and line or the command output that meets it."

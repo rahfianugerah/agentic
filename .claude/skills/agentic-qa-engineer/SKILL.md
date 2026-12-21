@@ -41,7 +41,7 @@ A formal or app check is left in the project as `verification/<area>/VERIFY.md`,
 4. **Launch.** Agents that do not depend on each other go in one message.
 5. **Save, record, and route** each reply, per `references/run.md`:
    - A writer's `Done` on a test, a repro, or a check: name `/agentic-review`, which runs it on `code-reviewer`, which did not write it.
-   - A `Fail` from that verify with `next` naming a writer of this role, such as an app check whose steps do not run: back to the writer for the listed items only, at most three rounds, then `/agentic-project-manager decide`.
+   - A `Fail` from that verify with `next` naming a writer of this role, such as an app check whose steps do not run: back to the writer for the listed items only, in one fix round; what still fails goes to the owner.
    - `next` naming an agent of another role, such as an engineer for a failing regression test: stop, and name that role's command, such as `/agentic-backend-engineer bug`.
    - `Blocked`: fix the brief and launch again when the brief was at fault; otherwise report the blocker to the owner.
 6. **Close.** Render the run report, then reply.

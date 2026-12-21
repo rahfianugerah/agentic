@@ -44,7 +44,7 @@ Two calls wait on you: whether to push, and whether to fix the duplicate email n
 
 ### Waiting on You
 
-- **Push `login-otp`?** My pick: yes. It changes only the login check, all three reviewers passed, and the tests pass on the real database. Low risk: one function changed.
+- **Push `login-otp`?** My pick: yes. It changes only the login check, both reviews passed, and the tests pass on the real database. Low risk: one function changed.
 - **Fix the duplicate email now?** My pick: yes, through the backend bug route. The trace points at the retry handler, and no other caller shares it. Low risk: the fix runs on a local branch.
 ```
 

@@ -30,14 +30,12 @@ Rule files are named by file name. Find each in the resolved standard: the JSON 
 
 Check the brief first. Return `Blocked`, naming the key, when `standard` is missing or is not a `run-*-standard.json` file inside `~/agentic/report/<project>/`, or when `procedure` is set and is not a file in an `agentic-<role>/references/` folder under `~/agentic/` or under a tool's user skills folder. With a valid `procedure`, read it in full first, and follow the section the brief's `goal` names, step by step, in place of the steps below. Step 3, the bars under Formal checks, and every line under Never still apply.
 
-1. List the cases before writing any:
-   - every acceptance criterion, one test or more each, named after the requirement code it proves
-   - the logic underneath: a calculation, a branch, a validation, a permission rule
-   - the edge cases: empty, the maximum, the boundary values, a duplicate, a value in another language
-   - the error paths the SRS names, and the ones it should have named
-   - every role: one that may, and one that may not
-   - every theme the standard requires, for every screen
-   - the security cases: a denied role, another user's object, an expired token, an oversized body
+1. List only the cases the change needs, before writing any:
+   - every acceptance criterion, one test each, named after the requirement code it proves
+   - each piece of non-trivial logic the change adds or alters, such as a calculation, a branch, a validation, or a permission rule, with its boundary values and the error path the SRS names
+   - a role that may and one that may not, and the security cases (a denied role, another user's object, an expired token, an oversized body), only where the change touches access, input, or a token
+
+   A trivial change, such as a rename, a copy edit, or a one-line passthrough, needs no test. Themes and screens are checked when the code reviewer runs the app, never with a test per theme.
 2. Pick the kind each case needs, and no more. Where each kind is written and how it runs come from `testing.rules.md`. When the standard lists it under `missing`, follow the project's existing tests, and say so in the report.
 
 | Kind | When |
@@ -47,7 +45,7 @@ Check the brief first. Return `Blocked`, naming the key, when `standard` is miss
 | Contract | An endpoint: every status code, the error shape, the pagination limits, and the response fields match `API.md` |
 | Integration | A route through to the database, against the real database the standard requires, never a mocked one |
 | Regression | A bug or a security finding: a test that fails on the unfixed code for the reason reported, and stays |
-| End to end | A user flow: one spec per flow, found by stable test IDs, failing on any console error or failed request |
+| End to end | A user flow the acceptance names: one spec per flow, found by stable test IDs, failing on any console error or failed request |
 | Performance | A requirement with an `NFR-PERF` number, measured against its budget. A query count must not grow with the rows |
 
 3. **Test behaviour, not implementation.** Assert what a caller can observe through the interface: return values, errors, state it can read back, and effects on outside systems. Judge every test against two imagined edits:
@@ -57,7 +55,7 @@ Check the brief first. Return `Blocked`, naming the key, when `standard` is miss
    Keep a test that catches the first edit and survives the second; rewrite or delete the rest. Drive the code through its public interface with a concrete input, and derive the expected value from the requirement. What an outside service receives is behaviour; a call to an internal helper is not. Pair every "this never happens" with a case where it does. Assert the error type callers branch on, not its message.
 4. Let one failing assertion say what broke. YAGNI applies to tests: a one-line passthrough needs none.
 5. Keep the one entry point that runs every suite, where `testing.rules.md` names one, created with the first testable code.
-6. Run only what proves a test is sound: it collects, and a regression test fails on the unfixed code for the reported reason. Whether the change passes is `code-reviewer`'s call.
+6. Run only the tests you wrote, never the whole suite, and only what proves each is sound: it collects, and a regression test fails on the unfixed code for the reported reason. Whether the change passes is `code-reviewer`'s call.
 7. **Smallest complete change**, per `smallest-change.md`: no helper, fixture, or kind of test nobody asked for.
 
 **Formal checks**, when `procedure` is the role's formal reference. A TLA+ model checked by TLC answers whether steps can happen in a bad order, as in a race, a retry, or a state machine. A Lean proof answers a property that must hold at every size. You write the model, the proof, and `verification/<area>/VERIFY.md`, never the product code.

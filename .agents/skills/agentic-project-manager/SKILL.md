@@ -24,7 +24,7 @@ The first word after the command picks the mode. With no mode word, pick the mod
 | "Where are we", the status at the start of a session | `status` | `project-manager` | None |
 | "Catch me up on X", "where did I leave off" | `recall` | `project-manager` | `references/recall.md` |
 | "What did we defer", the deferral markers a project's code carries | `debt` | `project-manager` | `references/debt.md` |
-| A security finding, a third failed fix round, two agents who disagree, or work blocked outside the team | `decide` | `project-manager` | None |
+| A security finding, findings still open after the fix round, two agents who disagree, or work blocked outside the team | `decide` | `project-manager` | None |
 
 A question that one search or one command answers gets that search, not this role.
 

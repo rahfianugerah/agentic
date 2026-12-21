@@ -2,7 +2,7 @@
 
 # Verify
 
-The independent review of a diff, and the verify step of every run. Three reviews judge the change one after another, each from the requirements and the diff alone: `/agentic-code-reviewer review` reads it for maintainability, `/agentic-code-reviewer verify` runs it, and `/agentic-security-engineer review` reads it for security. The session that launches them runs no agent of its own and grades nothing. Each review runs whatever the one before it returned, so the verdict always rests on all three.
+The independent review of a diff, and the verify step of every run. Two launches judge the change one after another, each from the requirements and the diff alone: `/agentic-code-reviewer` reads it for maintainability and runs it, in one launch, and `/agentic-security-engineer review` reads it for security against `security.rules.md`. The session that launches them runs no agent of its own and grades nothing. The security review runs whatever the code reviewer returned, so the verdict always rests on both.
 
 ## Steps
 
@@ -28,16 +28,16 @@ The independent review of a diff, and the verify step of every run. Three review
 4. **Find the project checks the diff touches.** Each `verification/<area>/VERIFY.md` at the base commit names the paths it covers: the Coverage section of a formal check, the Features table of the app check. A check is touched when the diff changes one of its paths.
    - A touched formal check goes through `/agentic-qa-engineer formal maintain` first, so the model describes the code as it is now.
    - A `VERIFY.md` that is new or changed in the diff runs only when this run's `/agentic-qa-engineer formal` or `app-check` wrote it. Any other goes to the owner, unrun.
-5. **Write one brief per review**, per "By Role" in `references/run.md`, the same for all three. `task` gets its own ID, such as `login-otp/T-03`, the form `run_log.py` accepts. `paths_allowed` lists the changed and new files, which each agent reads and none edits. `verify` starts with `git diff <base>`, then the test command `testing.rules.md` names. `reports` stays empty: leave out the author's report, summary, commit message, and reasoning, and this conversation.
-   - The copy for `/agentic-code-reviewer verify` adds one acceptance line per touched check: "`verification/<area>/VERIFY.md` passes, run as written". For the app check, the line names each touched feature, driven through every entry point its feature file lists. For a check this run wrote, it adds "run end to end once, from Launch to Cleanup, with the evidence still where `VERIFY.md` says after Cleanup".
-   - The copy for `/agentic-code-reviewer review` adds the walkthrough line, per "By Role" in `references/run.md`.
-6. **Launch the three one after another**: `/agentic-code-reviewer review`, then `/agentic-code-reviewer verify`, then `/agentic-security-engineer review`, each on its copy of the brief and none given another's report.
-7. **Gather the three closing JSON objects**, one from each review's agent. Save each report and record each result, per `references/run.md`. Where one is missing or malformed, relaunch that agent once with the same brief; a second miss counts as `Blocked`.
-8. **Decide the verdict**, from the three statuses alone:
+5. **Write one brief per launch**, per "By Role" in `references/run.md`, the same for both. `task` gets its own ID, such as `login-otp/T-03`, the form `run_log.py` accepts. `paths_allowed` lists the changed and new files, which each agent reads and none edits. `verify` starts with `git diff <base>`, then the test command `testing.rules.md` names. `reports` stays empty: leave out the author's report, summary, commit message, and reasoning, and this conversation.
+   - The code reviewer's copy names review and verify in its `goal`, and adds one acceptance line per touched check: "`verification/<area>/VERIFY.md` passes, run as written". For the app check, the line names each touched feature, driven through every entry point its feature file lists. For a check this run wrote, it adds "run end to end once, from Launch to Cleanup, with the evidence still where `VERIFY.md` says after Cleanup".
+   - The code reviewer's copy also adds the walkthrough line, per "By Role" in `references/run.md`.
+6. **Launch the two one after another**: `/agentic-code-reviewer` for review and verify, then `/agentic-security-engineer review`, each on its copy of the brief and neither given the other's report.
+7. **Gather the two closing JSON objects**, one from each launch. Save each report and record each result, per `references/run.md`. Where one is missing or malformed, relaunch that agent once with the same brief; a second miss counts as `Blocked`.
+8. **Decide the verdict**, from the two statuses alone:
 
-   | The three statuses | Verdict |
+   | The two statuses | Verdict |
    | :- | :- |
-   | All `Pass` | Pass |
+   | Both `Pass` | Pass |
    | Any `Fail` | Fail |
    | No `Fail`, any `Blocked` | Blocked |
    | No `Fail` or `Blocked`, any `Needs Decision` | Needs Decision |
@@ -51,8 +51,7 @@ The run report lists, under Waiting on You, each changed standard file, each che
 
 ```text
 Verify login-otp/T-03: Fail
-code-reviewer review    Fail  comment restates the code at app/auth/otp.py:42
-code-reviewer verify    Pass  12 checks ran, 0 failed
+code-reviewer           Fail  review: comment restates the code at app/auth/otp.py:42; verify: 12 checks ran, 0 failed
 security-engineer       Pass  no finding
 Reports: report-code-reviewer-to-backend-engineer-login-otp-20261128-09_02_44.md
 Next: the agent that built T-01 fixes the code reviewer's items

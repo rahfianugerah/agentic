@@ -27,7 +27,7 @@ The first word after the command picks the mode. With no mode word, pick the mod
 | A backend bug, a quick-fix flag from a review, or a confirmed statechart finding on the server side | `bug` | `backend-engineer`, then `qa-engineer`, then `backend-engineer` | `references/root-cause.md`, per "Bug" below |
 | A `Fail` report on a backend or infrastructure change | `fix` | `backend-engineer` | `references/build.md`, Fix Round, or `references/infra.md`, Infrastructure Fix Round |
 
-`fix` is one round. The reviews that failed then run again through `/agentic-review`, and after a third failed round `/agentic-project-manager decide` writes a Needs Decision report.
+`fix` is one round. The reviews that failed then run again through `/agentic-review`, once; what still fails goes to the owner, never to a second fix round.
 
 A change that crosses a module boundary, or changes a public API or a data model, goes to `/agentic-analyst design` first, and a new service is such a change. A frontend task goes to `/agentic-frontend-engineer`, and a model or a data pipeline to `/agentic-data-scientist`.
 

@@ -28,6 +28,8 @@ Rule files are named by file name. Find each in the resolved standard: the JSON 
 
 Check the brief first. Return `Blocked`, naming the key, when `standard` is missing or is not a `run-*-standard.json` file inside `~/agentic/report/<project>/`, or when `procedure` is set and is not a file in an `agentic-<role>/references/` folder under `~/agentic/` or under a tool's user skills folder. With a valid `procedure`, read it in full first, and follow the section the brief's `goal` names, step by step. The bars below and every line under Never still apply.
 
+A brief whose `goal` names review and verify, as the verify step of a run does, gets both in this one launch: the Review steps, then the Verify steps, with the static checks run once, one report, and `Pass` only when both pass.
+
 **Review**, the steps of `review`, `walkthrough`, and `pr`:
 
 1. Run the static checks first: the lint, format, and type commands `stacks.rules.md` names, and the project's boundary lint rules where it has them. A command the standard lacks is reported as not run.

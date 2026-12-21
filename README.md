@@ -122,7 +122,7 @@ flowchart TD
 | `/agentic-security-engineer` | `security-engineer` | Reviews a diff for security. Also checks a design before it is built, audits the codebase at a release, and keeps `SECURITY.md` |
 | `/agentic-data-scientist` | `data-scientist` | Explores data, builds one pipeline or model, and evaluates it, on the standard's AI rules and never on protected data |
 | `/agentic-verify` | none | Runs every script check of the harness in the foreground, with no agent |
-| `/agentic-review` | none | Runs the independent review of a diff: code review, verify, then security review, one after another |
+| `/agentic-review` | none | Runs the independent review of a diff: code review and verify in one launch, then security review |
 
 - **Each command is one skill in the Agent Skills format**, in `.agents/skills/agentic-<command>/`, with its procedures in `references/` and a citation for each adapted item in `references/citations.md`.
 - **The first word after a command picks its mode**, such as `/agentic-backend-engineer bug` or `/agentic-qa-engineer formal`. `/agentic-orchestrate help` picks the command for a task.
@@ -136,7 +136,7 @@ The Roles table says what each agent does. This table adds how each one is held 
 | :- | :- | :- | :- | :- |
 | `orchestrator` | `deep` | `read`, `search`, `run`, `delegate` | Writes or edits code, a test, or a project document, passes the conversation to an agent, or launches more than three build agents at once | It is the main session on every request, never a subagent |
 | `analyst` | `deep` | `read`, `search`, `edit`, `web` | Writes product code, a test, or `docs/PLAN.md`, or invents a business fact | At intake, when a task depends on an unknown, and before a build that changes a boundary, an API, a data model, or a complex flow |
-| `project-manager` | `deep` | `read`, `search`, `edit` | Writes application code or tests, or changes scope, a requirement, or a date without the owner | After intake, after the security design check, at a release, at session start, and when a finding or a third failed fix round needs a decision |
+| `project-manager` | `deep` | `read`, `search`, `edit` | Writes application code or tests, or changes scope, a requirement, or a date without the owner | After intake, after the security design check, at a release, at session start, and when a finding still open after the fix round needs a decision |
 | `backend-engineer` | `build` | `read`, `search`, `edit`, `run` | Writes a test, deploys without the owner's yes, or runs a secret manager command | Once for each independent backend or infrastructure task, up to three in parallel, and for a bug or a Fail |
 | `frontend-engineer` | `build` | `read`, `search`, `edit`, `run` | Writes a test, drives a browser, or edits a path outside the brief | Once for each independent frontend task, up to three in parallel, and for a bug or a Fail |
 | `qa-engineer` | `build` | `read`, `search`, `edit`, `run` | Edits application code, grades the change, or weakens a test so it passes | Once a task is built, and before a bug or a security fix, for the failing test it must turn green |

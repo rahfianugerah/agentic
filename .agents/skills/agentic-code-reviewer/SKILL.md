@@ -34,7 +34,7 @@ The `audit` row is the whole-project read: a folder or the project, with no diff
 
 ## Steps
 
-Every mode. The step that runs the three reviews in order is `/agentic-review`, which holds the verify procedure.
+Every mode. The step that runs both reviews in order is `/agentic-review`, which holds the verify procedure.
 
 1. **Pick the mode**, per "Modes", and record it with `run_log.py decide`.
 2. **Find the scope.** For `audit`, it is the folder or the project the owner names, and the whole project when none is named, at `HEAD`, with the standard resolved as the run resolved it. For `review`, `walkthrough`, `pr`, `interrogate`, and `blast-radius`, it is the diff, or what the owner names. The base is the run's base commit inside a run, `HEAD` for uncommitted work, `git merge-base HEAD <default branch>` for a branch, or the one "Pull Request" finds. The branch must already be checked out: the role never checks one out.

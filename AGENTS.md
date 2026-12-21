@@ -51,8 +51,8 @@ The main session is the orchestrator, through `/agentic-orchestrate`. It splits 
 1. **Intake and design.** `/agentic-analyst`: `analyst` writes the requirements, the SRS draft, and the acceptance criteria, answers what is unknown, and designs a boundary, an API, a data model, or a flow with complex state. Then `/agentic-security-engineer design-check`.
 2. **Plan.** `/agentic-project-manager`: `project-manager` orders the tasks, each with its files, its risks, and its command, and keeps `docs/PRD.md`, `docs/SRS.md`, and `docs/PLAN.md`.
 3. **Build.** `/agentic-backend-engineer` (infrastructure too), `/agentic-frontend-engineer`, and `/agentic-data-scientist`, up to three agents in parallel, each on one task. `/agentic-qa-engineer tests` writes the tests.
-4. **Verify.** `/agentic-review` runs `/agentic-code-reviewer review`, then `verify`, then `/agentic-security-engineer review`, one after another. Each gets the requirements and the diff, and nothing the author wrote about it. `/agentic-verify` then runs every script check.
-5. **Fix.** A Fail goes back to the builder's `fix` mode, which fixes the listed items only. Three rounds at most; after the third, `/agentic-project-manager decide` writes a Needs Decision report.
+4. **Verify.** `/agentic-review` runs `/agentic-code-reviewer` for review and verify in one launch, then `/agentic-security-engineer review`. Each gets the requirements and the diff, and nothing the author wrote about it.
+5. **Fix, once.** Every failed item goes to the builder's `fix` mode in one round, and only the failed reviews recheck. What still fails goes to the owner. No run plans or asks for tokens.
 6. **Close.** The session syncs the documents through scripts, commits locally, per `commit.rules.md`, and renders the run report.
 
 A small task skips the steps it does not need. A one-file fix is a build and a verify, and a bug goes first to its side's `bug` mode.
@@ -79,7 +79,7 @@ A critical security finding is reported at once, and the rest of the work carrie
 | `/agentic-code-reviewer` | `code-reviewer` deep | Review a diff, or verify it. Also audit, interrogate, blast-radius, measure, clean, walkthrough, prose, and pr |
 | `/agentic-security-engineer` | `security-engineer` deep | Review a diff for security. Also design-check, audit, and security-md |
 | `/agentic-data-scientist` | `data-scientist` build | Explore data, build a pipeline or a model, and evaluate it, never on protected data |
-| `/agentic-verify` | none | Run every script check in the foreground |
+| `/agentic-verify` | none | Run agentic's own harness checks |
 | `/agentic-review` | none | Run the independent review of a diff, in order |
 
 The first word after a command picks its mode. Every agent belongs to exactly one command, and a command holds at most one agent.

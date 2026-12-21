@@ -13,7 +13,7 @@ The main session is the orchestrator. It picks a mode, resolves the project's st
 
 - **`references/run.md` is the run protocol.** Follow it from its first step. It is generated from `.agents/shared/run.md`; never edit it.
 - **`references/roster.md` lists every agent** with its role command, its tier, and its trigger. `python "$HOME/agentic/scripts/harness/sync_agents.py"` generates it; never edit it.
-- **Token budget: 500,000 tokens per run by default**, counting every agent and this session. The owner changes it in the request, such as "budget 1M".
+- **No token budget.** A run never estimates, tracks, or asks for tokens. It goes from the plan to the close in one pass, and stops only at the three gates.
 - **Guard the context window.** Search before you read, and read the part of a file you need before the whole file. Pass paths, never text. Open an agent's report only when its JSON is not enough to route. Bulk reading is a task for `/agentic-analyst research`, which returns a summary.
 
 ## Modes
@@ -42,26 +42,20 @@ The `run` mode.
    - **Gate 1:** a new feature or a change of scope stops here until the owner approves the plan, unless the request already said to proceed.
 6. **Design**, only where a boundary, an API, or a data model changes: `/agentic-analyst design`, then `/agentic-security-engineer design-check`. A flow with complex state goes to `/agentic-analyst statechart` first, and a property tests rarely reach to `/agentic-qa-engineer formal`.
 7. **Build.** Write and save one brief per task, per `references/run.md`. Launch every independent task in one message, at most three build agents at once, and never two that own the same path. Give each parallel agent its own worktree where the tool offers one. A race follows `references/playbooks.md`.
-8. **Verify**, once every task of the wave is `Done`. First `/agentic-verify` runs every check in the foreground. Then `/agentic-review` runs `/agentic-code-reviewer review` and `verify`, then `/agentic-security-engineer review`, one after another, on the acceptance criteria and the diff from the base commit, and on nothing the author wrote. The code reviewer's copy carries the walkthrough line, per "By Role" in `references/run.md`.
+8. **Verify**, once every task of the wave is `Done`: `/agentic-review` runs `/agentic-code-reviewer` for review and verify in one launch, then `/agentic-security-engineer review`, on the acceptance criteria and the diff from the base commit, and on nothing the author wrote. The project's own tests run inside the code reviewer's verify. `/agentic-verify` checks agentic's own harness and is never a step of a project's run. The code reviewer's brief carries the walkthrough line, per "By Role" in `references/run.md`.
 9. **Read each closing JSON.** Save the report, record the result, and route on the JSON, per `references/run.md`.
    - A critical security finding goes to the owner at once, and the rest of the work carries on.
    - `Blocked` with `next` set to `user` holds a question only the owner can answer. Put the question, the options, and the agent's leaning to the owner, record the answer with `run_log.py decide`, and launch the agent again with the answer in its brief.
-10. **Fix.** A `Fail` goes back to the agent that built the task, with the failing report's path, for the listed items only. Then only the reviewers that failed run again. Three rounds per task at most, then `/agentic-project-manager decide` writes a Needs Decision report.
-    - **Gate 2:** a Needs Decision report stops the run until the owner chooses.
+10. **Fix, one round.** Every finding that failed, from both reviews, goes back in one brief to the agent that built the task, with the failing reports' paths, for the listed items only. Then each review that failed checks only its own findings, once. What still fails is not fixed again.
+    - **Gate 2:** a finding still open after the fix round stops the run. The run report lists each one with its fix under Waiting on You, and the owner chooses.
 11. **Record every decision** with `run_log.py decide`: each shape, route, gate, scope change, fix round, skipped step, and race result, with the principle it follows and its evidence.
 12. **Never block on the owner.** At a gate, only the work behind that gate waits. Independent work already running finishes and is recorded, and the run report is rendered at the gate. Reversible work goes ahead without asking; the three gates and anything irreversible wait.
-13. **Close**, when all three reviewers pass and no critical or high security finding is open:
+13. **Close**, when both reviews pass, after the build or after the fix round:
     - The session syncs the documents, such as the Done log in `docs/PLAN.md`, through `sync_agents.py` and the project's own scripts, and checks each with `check_docs.py`.
     - Commit locally, one commit per task and one for the documents, each message checked against `ai_attribution`, per `references/run.md`. Never stage `memory/`, `graph/`, `pattern/`, or `report/`.
     - Write a memory note only for what holds beyond the session and is not in the code, per `memory.rules.md`.
     - Render the run report, and reply.
     - **Gate 3:** a push, a pull request, or a merge waits until the owner asks for it, then follows `references/playbooks.md`.
-
-## Holding the Budget
-
-- Keep a running total from the token count each agent's result reports, plus this session's own.
-- Before every launch, estimate its cost from earlier agents of the same tier in this run.
-- **If a launch would cross the budget, stop and ask first**: the tokens spent, the tokens left, the next step, and its estimate. Continue only when the owner raises the budget or narrows the work.
 
 ## Output
 

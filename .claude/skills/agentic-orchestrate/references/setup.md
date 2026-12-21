@@ -59,7 +59,6 @@ Pick something real and small, with a check that passes or fails:
 
 ## Keep the Cost Down
 
-- Lower the token budget in the request, such as "budget 200k".
 - Give the `build` and `fast` tiers cheaper models, per "Set the Model for Each Tier".
 - Save the full loop for work that needs it: a one-file fix is a build and a verify.
 

@@ -24,7 +24,7 @@ Run before the code is deployed anywhere.
 - **regression**: a fixed bug coming back. A test that reproduces it, named after the behaviour, written before the fix.
 - **smoke**: a build that does not start or serve at all. The health route and one read route, run first after every deploy.
 - **usability**: a flow people cannot finish or understand. The owner or a user walks it on a phone; the findings go in the report.
-- **UI**: a user flow breaking end to end in the browser, driven through stable test IDs in every theme the standard requires.
+- **UI**: a user flow breaking end to end in the browser, driven through stable test IDs; the themes are checked when the code reviewer runs the app.
 - **penetration**: what an attacker can actually do. An attacker's pass on staging with the security reviewer, never production without the owner's approval.
 - **threat modelling**: abuse nobody designed against. Assets, entry points, and abuse cases listed with the security reviewer before the build.
 - **performance**: a page or a route outside its budget, against the budgets in the standard's performance files.

@@ -24,7 +24,7 @@ The first word after the command picks the mode. With no mode word, pick the mod
 | A model measured against its baseline on the held-out set, with its `MODEL.md` | `evaluate` | `data-scientist`, then `code-reviewer` for the number | `references/build.md`, Evaluate |
 | A `Fail` report on a data or model change | `fix` | `data-scientist` | `references/build.md`, Fix Round |
 
-`fix` is one round. The reviews that failed then run again through `/agentic-review`, and after a third failed round `/agentic-project-manager decide` writes a Needs Decision report. A change to a boundary, an API, or a data model goes to `/agentic-analyst design` first, and serving a model on a platform is `/agentic-backend-engineer infra`.
+`fix` is one round. The reviews that failed then run again through `/agentic-review`, once; what still fails goes to the owner, never to a second fix round. A change to a boundary, an API, or a data model goes to `/agentic-analyst design` first, and serving a model on a platform is `/agentic-backend-engineer infra`.
 
 ## Steps
 
