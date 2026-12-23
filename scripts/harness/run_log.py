@@ -289,26 +289,23 @@ def decision_record(raw, principle):
     return {**record, "principle": valid(PRINCIPLE, principle, "--principle") if principle else ""}
 
 
-def inert_links(text):
-    """Break Markdown links, images, and reference definitions with entities, which a backslash in the text cannot undo."""
-    return LINK_CLOSE.sub("&#93;", text.replace("![", "!&#91;"))
+def inert(text):
+    """Escape HTML and wikilinks, and break links, images, and reference definitions with entities, which a backslash in the text cannot undo."""
+    for old, new in (("<", "&lt;"), (">", "&gt;"), ("[[", "\\[\\["), ("]]", "\\]\\]"), ("![", "!&#91;")):
+        text = text.replace(old, new)
+    return LINK_CLOSE.sub("&#93;", text)
 
 
 def cell(value):
-    """Escape one untrusted value for a table cell: one line, no pipe, no HTML, no wikilink, no link or image."""
-    text = " ".join(str(value).split())
-    for old, new in (("|", "\\|"), ("<", "&lt;"), (">", "&gt;"), ("[[", "\\[\\["), ("]]", "\\]\\]")):
-        text = text.replace(old, new)
-    return inert_links(text)
+    """Escape one untrusted value for a table cell: one line and no pipe, over what `inert` escapes."""
+    return inert(" ".join(str(value).split()).replace("|", "\\|"))
 
 
 def markdown(text):
     """Escape untrusted Markdown: no HTML, no wikilink, no link or image, and no heading above level 3."""
     lines = []
     for line in text.splitlines():
-        body = line[1:] if line.startswith(">") else line
-        body = inert_links(body.replace("<", "&lt;").replace(">", "&gt;").replace("[[", "\\[\\[").replace("]]", "\\]\\]"))
-        line = (">" if line.startswith(">") else "") + body
+        line = ">" + inert(line[1:]) if line.startswith(">") else inert(line)
         lines.append(re.sub(r"^(#{1,2})(?=\s)", lambda found: "\\" + found.group(1), line))
     return "\n".join(lines).strip()
 

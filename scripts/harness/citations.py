@@ -6,7 +6,8 @@ from user_hooks import HOOK_EVENTS
 
 BIB_FENCE = re.compile(r"^```bibtex[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
 BIB_ENTRY = re.compile(r"@\w+\s*\{\s*([^,\s]+)\s*,")
-BIB_FIELD = re.compile(r"(\w+)\s*=\s*")
+BIB_FIELD = re.compile(r"[\s,]*(\w+)\s*=\s*")
+BIB_END = re.compile(r"[\s,]*\}")
 CITATION_FIELDS = ("title", "author", "year", "url", "note", "carried")
 OWNER = "rahfianugerah"
 ADAPTED_NOTE = f"Adapted for this repository by {OWNER}"
@@ -46,16 +47,12 @@ def read_bibtex(text):
         while (entry := BIB_ENTRY.search(block, pos)) is not None:
             fields, pos = {}, entry.end()
             try:
-                while True:
-                    while pos < len(block) and (block[pos].isspace() or block[pos] == ","):
-                        pos += 1
-                    if pos < len(block) and block[pos] == "}":
-                        pos += 1
-                        break
+                while not (end := BIB_END.match(block, pos)):
                     field = BIB_FIELD.match(block, pos)
                     if not field:
                         raise ValueError("a field is not `name={value}`")
                     fields[field.group(1).lower()], pos = read_bib_value(block, field.end())
+                pos = end.end()
             except ValueError as error:
                 problems.append(f"the entry `{entry.group(1)}` is malformed: {error}")
                 break

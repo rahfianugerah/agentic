@@ -68,13 +68,9 @@ def without_closing_trailer(message):
 
 def problems(text, message=False, policy="trailer"):
     # Under policy "none" the trailer is a credit like any other, in a message, a file, and a command.
-    if policy == "none":
-        pass
-    elif message:
-        text = without_closing_trailer(text)
-    else:
+    if policy != "none":
         # A rule document quotes the trailer and a commit command carries it, so outside a message it may appear anywhere.
-        text = text.replace(AI_TRAILER, "")
+        text = without_closing_trailer(text) if message else text.replace(AI_TRAILER, "")
     found = [reason for pattern, reason in IN_ANY_TEXT if pattern.search(text)]
     if message:
         lines = [line for line in text.splitlines() if not line.startswith("#")]
@@ -132,9 +128,8 @@ def main():
     parser.add_argument("--all", action="store_true", help="every tracked file, and the commits not yet pushed")
     args = parser.parse_args()
 
-    found = []
     try:
-        found += run_checks(args)
+        found = run_checks(args)
     except StandardError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

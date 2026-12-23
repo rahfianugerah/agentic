@@ -128,31 +128,23 @@ def run_check(ctx: Ctx, script: str, *args: str) -> str:
     return ((done.stdout or "") + (done.stderr or "")).strip()[:OUTPUT_MAX] or f"{script} found a problem"
 
 
-def changed_checks(ctx: Ctx) -> list[str]:
-    """Repository scope: the document check on every changed file, then the sync check, as their findings."""
-    found = []
-    if (ctx.engine / "rules/docs.rules.md").exists():
-        found.append(run_check(ctx, "check_docs.py", "--changed"))
-    found.append(run_check(ctx, "sync_agents.py", "--check"))
-    return [text for text in found if text]
-
-
 def edit_checks(ctx: Ctx, cwd: str, path: str) -> list[str]:
     """Repository scope: the checks for one edited file, or for every change when a patch names no single file.
 
     A file whose real path lies outside the engine, whatever `..`, a link, or a junction says, is skipped.
     """
-    if not path:
-        return changed_checks(ctx)
-    full = os.path.realpath(path if os.path.isabs(path) else os.path.join(cwd, path))
-    engine = os.path.realpath(ctx.engine)
-    if not strictly_within(full, engine):
-        return []
-    rel = Path(os.path.relpath(full, engine)).as_posix()
+    document, synced = "--changed", True
+    if path:
+        full = os.path.realpath(os.path.join(cwd, path))
+        engine = os.path.realpath(ctx.engine)
+        if not strictly_within(full, engine):
+            return []
+        rel = Path(os.path.relpath(full, engine)).as_posix()
+        document, synced = full if rel.endswith(".md") else "", rel.startswith(".agents/")
     found = []
-    if rel.endswith(".md") and (ctx.engine / "rules/docs.rules.md").exists():
-        found.append(run_check(ctx, "check_docs.py", full))
-    if rel.startswith(".agents/"):
+    if document and (ctx.engine / "rules/docs.rules.md").exists():
+        found.append(run_check(ctx, "check_docs.py", document))
+    if synced:
         found.append(run_check(ctx, "sync_agents.py", "--check"))
     return [text for text in found if text]
 

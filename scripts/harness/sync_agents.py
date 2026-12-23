@@ -141,15 +141,11 @@ def command_names(root):
     return {path.name.removeprefix(SKILL_PREFIX) for path in base.iterdir() if path.is_dir() and path.name.startswith(SKILL_PREFIX)}
 
 
-def check_roles(root, agents, errors):
+def check_roles(root, roles, members, errors):
     """Every agent is in one role with a folder, a folder holds at most one agent, and its SKILL.md names that agent. A folder may hold none."""
-    folders = command_names(root)
-    by_role = {}
-    for agent in agents:
-        by_role.setdefault(agent["role"], []).append(agent["name"])
-    for role, names in sorted(by_role.items()):
+    for role, names in sorted(members.items()):
         folder = f"{SKILLS_DIR}/{SKILL_PREFIX}{role}"
-        if role not in folders:
+        if role not in roles:
             errors += [f".agents/agents/{name}.md: role `{role}` has no folder {folder}/" for name in names]
             continue
         if len(names) > 1:
@@ -318,14 +314,11 @@ def check_listed(root, index, names, key_prefix, errors):
 
 
 def check_handbook(root, agents, skills, budget, errors):
-    for name in ("AGENTS.md", "CLAUDE.md"):
-        path = root / name
-        if path.exists():
-            text = path.read_text(encoding="utf-8")
-            if len(text.splitlines()) > budget["agents_md_max_lines"]:
-                errors.append(f"{name}: {len(text.splitlines())} lines, over the budget of {budget['agents_md_max_lines']}")
-            if len(text) > budget["agents_md_max_chars"]:
-                errors.append(f"{name}: {len(text)} characters, over the budget of {budget['agents_md_max_chars']}")
+    for path in (root / "AGENTS.md", root / "CLAUDE.md"):
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        for size, unit, cap in ((len(text.splitlines()), "lines", "agents_md_max_lines"), (len(text), "characters", "agents_md_max_chars")):
+            if size > budget[cap]:
+                errors.append(f"{path.name}: {size} {unit}, over the budget of {budget[cap]}")
     if not (root / "AGENTS.md").exists():
         errors.append("AGENTS.md: missing")
         return
@@ -445,23 +438,20 @@ def render_repo_hooks(root, name, target, adapter, hooks, built):
 def load_tree(root, config, built):
     """Load and check the agents, the role folders, and their content. Returns (agents, skills, generated copies)."""
     errors, budget = built.errors, config["budget"]
-    agents = load_agents(root, budget, errors)
-    check_roles(root, agents, errors)
+    agents, roles = load_agents(root, budget, errors), sorted(command_names(root))
     members = {}
     for agent in agents:
         members.setdefault(agent["role"], []).append(agent["name"])
+    check_roles(root, roles, members, errors)
     table = config.get("shared", {})
-    shared = load_shared(root, table, sorted(command_names(root)), errors)
+    shared = load_shared(root, table, roles, errors)
     built.roster = roster(root, agents)
     generated = {**shared, ROSTER_ROLE: {**shared.get(ROSTER_ROLE, {}), ROSTER_DEST: built.roster.encode("utf-8")}}
     previous = set(read_manifest(root / "harness/generated.json", []))
-    folders = sorted(path for path in (root / SKILLS_DIR).iterdir() if path.is_dir() and path.name.startswith(SKILL_PREFIX))
-    cites = read_citations(root, [path.relative_to(root).as_posix() for path in folders], shared_sources(table))
+    cites = read_citations(root, [f"{SKILLS_DIR}/{SKILL_PREFIX}{role}" for role in roles], shared_sources(table))
     skills = load_skills(root, budget, generated, previous, errors, members, cites)
     copies = {f"{SKILLS_DIR}/{SKILL_PREFIX}{role}/{dest}" for role, dests in generated.items() for dest in dests}
-    roles = {path.name.removeprefix(SKILL_PREFIX) for path in folders}
-    known = standard_names(root)
-    check_prompts(root, previous | copies, known, roles, errors)
+    check_prompts(root, previous | copies, standard_names(root), roles, errors)
     check_shared_citations(root, table, cites, errors)
     check_citation_files(cites, errors)
     return agents, skills, generated
@@ -533,32 +523,13 @@ def read_manifest(path, errors):
     return data
 
 
-def label(path, root, scope):
-    """A path as printed: relative to the repository in that scope, and as written for a path outside it, such as a manifest entry that climbs out."""
-    if scope == "repo" and path.is_relative_to(root):
-        return path.relative_to(root).as_posix()
-    return path.as_posix()
-
-
 def same(path, content):
     return path.exists() and path.read_bytes().replace(b"\r\n", b"\n") == content.replace(b"\r\n", b"\n")
 
 
 def below(path, base):
-    """The parts of `path` under `base`, compared as written so that no link is followed; None when it is not under it."""
-    inner, outer = Path(os.path.normpath(path)), Path(os.path.normpath(base))
-    keys, root_keys = [os.path.normcase(part) for part in inner.parts], [os.path.normcase(part) for part in outer.parts]
-    return inner.parts[len(root_keys) :] if keys[: len(root_keys)] == root_keys and len(keys) > len(root_keys) else None
-
-
-def link_free(base, parts):
-    """No folder or file between `base` and the end of `parts` is a symbolic link or a junction."""
-    current = Path(os.path.normpath(base))
-    for part in parts:
-        current = current / part
-        if os.path.islink(current) or os.path.isjunction(current):
-            return False
-    return True
+    """The parts of `path` under `base`, compared as written so that no link is followed; empty when it is not under it."""
+    return Path(os.path.normpath(path)).parts[len(Path(os.path.normpath(base)).parts) :] if standard.strictly_within(path, base) else ()
 
 
 def stale_base(path, built):
@@ -568,11 +539,11 @@ def stale_base(path, built):
     """
     for base in built.skill_bases:
         parts = below(path, base)
-        if parts and len(parts) >= 2 and parts[0].startswith(SKILL_PREFIX) and link_free(base, parts):
+        if len(parts) >= 2 and parts[0].startswith(SKILL_PREFIX) and standard.link_free(path, base):
             return base
     for base in built.agent_bases:
         parts = below(path, base)
-        if parts and len(parts) == 1 and AGENT_FILE.fullmatch(parts[0]) and link_free(base, parts):
+        if len(parts) == 1 and AGENT_FILE.fullmatch(parts[0]) and standard.link_free(path, base):
             return base
     return None
 
@@ -581,7 +552,7 @@ def delete_stale(path, base):
     """Delete one stale file, then the folders it leaves empty, never above `base`."""
     path.unlink()
     folder = path.parent
-    while below(folder, base) and folder.is_dir() and not os.path.islink(folder) and not any(folder.iterdir()):
+    while standard.strictly_within(folder, base) and folder.is_dir() and not os.path.islink(folder) and not any(folder.iterdir()):
         folder.rmdir()
         folder = folder.parent
 
@@ -633,8 +604,12 @@ def sync(root, args, home):
         print(built.roster, end="")
         return 0
 
+    def shown(path):
+        """A path as printed: relative to the repository in that scope, and as written for a path outside it, such as a manifest entry that climbs out."""
+        return path.relative_to(root).as_posix() if args.scope == "repo" and path.is_relative_to(root) else path.as_posix()
+
     manifest = manifest_path(root, args.scope, home, args.user_manifest)
-    listed = sorted(label(path, root, args.scope) for path in files)
+    listed = sorted(shown(path) for path in files)
     previous = read_manifest(manifest, errors)
     stale, refused = [], []
     for entry in previous:
@@ -647,18 +622,16 @@ def sync(root, args, home):
                 errors.append(f"{path.relative_to(root).as_posix()}: written by hand in a generated folder; move it to .agents/ or delete it")
 
     if args.check:
-        errors += [f"{label(path, root, args.scope)}: out of sync, run sync_agents.py" for path, content in files.items() if not same(path, content)]
-        errors += [f"{label(path, root, args.scope)}: no longer generated, run sync_agents.py" for path in stale]
+        errors += [f"{shown(path)}: out of sync, run sync_agents.py" for path, content in files.items() if not same(path, content)]
+        errors += [f"{shown(path)}: no longer generated, run sync_agents.py" for path in stale]
         errors += [
-            f"{label(path, root, args.scope)}: listed in the manifest but not in a generated folder, so it is never deleted; remove the entry or the file by hand"
+            f"{shown(path)}: listed in the manifest but not in a generated folder, so it is never deleted; remove the entry or the file by hand"
             for path in refused
         ]
         if previous != listed:
-            errors.append(f"{label(manifest, root, args.scope)}: out of sync, run sync_agents.py")
+            errors.append(f"{shown(manifest)}: out of sync, run sync_agents.py")
     else:
-        warnings += [
-            f"{label(path, root, args.scope)}: listed in the manifest but not in a generated folder, so it was not deleted" for path in refused
-        ]
+        warnings += [f"{shown(path)}: listed in the manifest but not in a generated folder, so it was not deleted" for path in refused]
     for warning in warnings:
         print(f"warning: {warning}", file=sys.stderr)
     for error in errors:

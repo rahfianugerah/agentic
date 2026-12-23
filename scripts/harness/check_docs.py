@@ -243,14 +243,18 @@ def check_workflow(doc, vault):
     yield doc["fm_end"] or 1, "no ## Workflow section with a mermaid diagram"
 
 
+def beside(rel, target):
+    """A path written relative to the document `rel`, as a path from the vault root."""
+    return os.path.normpath(os.path.join(os.path.dirname(rel), target)).replace("\\", "/")
+
+
 def matches(target, rel, vault):
     """Return the files [[target]] means: the document's own folder first, then the shortest path."""
     if not target or target.endswith(".memory.md"):
         return [target]
     if "/" in target and PurePosixPath(target).parts[0] in LOCAL:
         return [target]
-    near = os.path.normpath(os.path.join(os.path.dirname(rel), target)).replace("\\", "/")
-    if near in vault["paths"]:
+    if (near := beside(rel, target)) in vault["paths"]:
         return [near]
     if "/" not in target:
         found = vault["by_name"].get(target, [])
@@ -297,7 +301,7 @@ def check_engine_links(doc, vault):
 
 
 def check_linked(doc, vault):
-    if not any(True for _ in links(doc)):
+    if not next(links(doc), None):
         yield 1, "no [[wikilink]]; every document links to at least one other"
 
 
@@ -307,10 +311,7 @@ def check_up_link(doc, vault):
         if doc["lines"][start : start + 1] != [REPORT_UP_LINE]:
             yield start + 1, f"first line after the frontmatter is not exactly {REPORT_UP_LINE}"
         return
-    first = next(
-        ((start + i + 1, line) for i, line in enumerate(doc["lines"][start:]) if line.strip()),
-        (start or 1, ""),
-    )
+    first = next(((n, line) for n, line in enumerate(doc["lines"][start:], start + 1) if line.strip()), (start or 1, ""))
     if not first[1].startswith("> Up: [["):
         yield first[0], "first body line is not the breadcrumb > Up: [[...]]"
 
@@ -345,8 +346,7 @@ def named_file(token, rel, vault):
     token = token.removeprefix("./")
     if not token:
         return None
-    near = os.path.normpath(os.path.join(os.path.dirname(rel), token)).replace("\\", "/")
-    return next((p for p in (token, near) if p in vault["paths"]), None)
+    return next((p for p in (token, beside(rel, token)) if p in vault["paths"]), None)
 
 
 def linked_files(doc, vault):
@@ -500,16 +500,17 @@ def git_files(*args):
     return [p for p in git(*args, "-z", cwd=ROOT).split("\0") if p]
 
 
+def vault_name(path):
+    """A resolved path as findings print it: from the vault root, or absolute when it lies outside the vault."""
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.as_posix()
+
+
 def target_files(args):
     if args.all:
         return git_files("ls-files", "--cached", "--others", "--exclude-standard")
     if args.changed:
         return git_files("ls-files", "--modified", "--others", "--exclude-standard") + git_files("diff", "--cached", "--name-only", "--diff-filter=ACM")
-    rels = []
-    for p in args.paths:
-        path = Path(p).resolve()
-        rels.append(path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.as_posix())
-    return rels
+    return [vault_name(Path(p).resolve()) for p in args.paths]
 
 
 def check_file(rel, text, vault, report=False):
@@ -525,12 +526,11 @@ def check_file(rel, text, vault, report=False):
 def report_vault(path, vault=None):
     """The report's name in the vault, and the vault it is checked against; outside the vault, its own folder is what its siblings and links resolve against."""
     path = Path(path).resolve()
-    rel = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.as_posix()
     vault = vault or build_vault()
     if not path.is_relative_to(ROOT):
         names = [p.as_posix() for p in path.parent.iterdir() if p.is_file()]
         vault = make_vault([*vault["paths"], *names], vault["counts"], vault["generated"], vault["engine"], vault["tracked"])
-    return rel, vault
+    return vault_name(path), vault
 
 
 def check_report(path, vault=None):
@@ -540,7 +540,7 @@ def check_report(path, vault=None):
     """
     path = Path(path).resolve()
     if not path.is_file():
-        return [f"{path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.as_posix()}:1: report: not a file"]
+        return [f"{vault_name(path)}:1: report: not a file"]
     rel, vault = report_vault(path, vault)
     return list(check_file(rel, path.read_text(encoding="utf-8-sig", errors="replace"), vault, report=True))
 
@@ -812,7 +812,7 @@ def check_documents(args):
     vault = build_vault() if rels else {}
     violations = []
     for rel in rels:
-        path = Path(rel) if Path(rel).is_absolute() else ROOT / rel
+        path = ROOT / rel
         if path.is_file():
             violations += check_file(rel, path.read_text(encoding="utf-8-sig", errors="replace"), vault)
     return violations
