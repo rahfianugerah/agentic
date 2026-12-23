@@ -9,7 +9,7 @@ Every role command follows this protocol, whether the owner typed it or another 
 1. **Name the run.** The slug is kebab-case, 2 to 6 words, `a-z0-9-` only, taken from the owner's request, and every report of the run carries it. The project is the name of the project's root folder. The base commit is the output of `git rev-parse --short HEAD`.
 2. **Resolve the standard once**, per "The Standard".
 3. **Start the run log**, per "The Run Log".
-4. **Write and save one brief per task**, per "The Brief".
+4. **Write and save one brief per task**, per "The Brief". Settle the request first: where two readings change the result, ask the owner once, before the first launch.
 5. **Launch the agents.** Independent tasks go in one message, with at most three build agents at once.
 6. **Save every report and record every result**, per "Reports".
 7. **Record every decision** that shapes the run: a route, a gate, a change of scope, a fix round, or a skipped step.

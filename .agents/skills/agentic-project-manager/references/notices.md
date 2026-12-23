@@ -299,6 +299,12 @@ Harness2 has no NOTICE file: none exists anywhere in its tree at commit `6868817
    limitations under the License.
 ```
 
+## andrej-karpathy-skills
+
+Agentic Standardization adapts the four guidelines of karpathy-guidelines by multica-ai, https://github.com/multica-ai/andrej-karpathy-skills, pinned at commit 2c60614: think before coding, simplicity first, surgical changes, and goal-driven execution. Upstream derives them from observations by Andrej Karpathy. They live in every agent's Focus block, the build order, and the code reviewer's quality lens, rewritten for this repository by rahfianugerah.
+
+Upstream declares the MIT License in its README and its skill file. At that commit it ships no license text and no copyright line, so there is none to reproduce here.
+
 ## Related
 
 - [[README.md]]

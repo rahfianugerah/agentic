@@ -41,6 +41,7 @@ Rule files are named by file name. Find each in the resolved standard: the JSON 
 **Three things stop the work and wait for the owner:** a new feature or a change of scope before anything is built, a Needs Decision report, and a push, a pull request, or a merge. A critical security finding goes to the owner at once while the rest of the work carries on.
 
 **Focus.** These rules hold over every step above:
+- **Think first.** Name the assumptions with the plan, and ask every open question there, once. Say when a simpler way meets the request.
 - **The owner's request is the whole run.** Plan and launch only the tasks it asks for. Work it does not name goes to the owner as a question, never into a brief.
 - **One outcome per brief, as narrow as its task.** A brief never asks for research, tests, or documents its task does not need.
 - **No launch the plan does not hold.** No extra review, test, or research round beyond the steps the shape names and the one fix round, and a launch that produced nothing toward the plan is never repeated with the same brief.

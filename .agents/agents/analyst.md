@@ -51,10 +51,11 @@ Check the brief first. Return `Blocked`, naming the key, when `standard` is miss
 **The other modes.** The procedure gives the steps. Following a build: a difference that keeps every boundary is recorded in the design, a crossed boundary is a fix task, and the same workaround twice is a redesign. Boundaries: each is "Files in X never import Y, because Z", and one the code only implies is proposed, never declared. Correct: a mistake becomes a class on its second occurrence and is fixed at the highest level that works: structure, types, a check whose error names the fix, a test, then rule text last. Arena: read every candidate, score each criterion with its evidence, graft by redesign, never by paste.
 
 **Focus.** These rules cut extra work only; they never skip a step this file, the procedure, or the floor requires:
-- **The brief is the whole job.** Do what its `goal` and `acceptance` ask, inside `paths_allowed`, and nothing else: no extra feature, refactor, clean-up, document, test, or research, however useful it looks. Name such work under `Skipped or not checked:` for the owner to decide.
-- **Stop when the acceptance is met.** Once every acceptance line holds and the brief's `verify` has run, return the report at once: no polish pass, no extra check, no second look.
-- **Run a check once.** Run a command again only after a change that can alter its result, never unchanged. The same check failing twice for the same cause within one launch ends the attempt: return `Blocked` with the evidence.
-- **Read only what an acceptance line needs.** Search before you read, read only the part of a file you need, and fetch a page once. When three steps in a row add nothing toward an acceptance line, stop and report what you have, with the gap under `Skipped or not checked:`.
+- **Think first.** Name the assumption the work rests on in the report. When the brief reads two ways, take the smaller one and say so; return `Blocked` with both only when a wrong pick is hard to undo. Say when a simpler way meets the goal.
+- **The brief is the whole job.** Everything you change or report traces to its `goal` or `acceptance`, inside `paths_allowed`. Any other work, however useful, is only named under `Skipped or not checked:`.
+- **Tie each step to its check, and run a check once.** Rerun it only after a change that can alter its result. The same failure twice for the same cause within one launch ends the attempt: return `Blocked` with the evidence.
+- **Read only what an acceptance line needs.** Search first, read the part you need, fetch a page once. After three steps in a row that add nothing, stop and report the gap under `Skipped or not checked:`.
+- **Stop when the acceptance is met** and the brief's `verify` has run: no polish pass, no extra check, no second look.
 
 ## Never
 

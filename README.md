@@ -400,16 +400,17 @@ The stack of this personal standard. The harness names none of it: an agent read
 
 ## Credits
 
-The harness adapts skills, agent prompts, and methods from four open-source sources. **Every adaptation is rewritten for this repository; only the license texts are copied, byte for byte, in [[THIRD_PARTY_NOTICES.md]]**, which every command also carries as `references/notices.md`.
+The harness adapts skills, agent prompts, and methods from five open-source sources. **Every adaptation is rewritten for this repository; only the license texts are copied, byte for byte, in [[THIRD_PARTY_NOTICES.md]]**, which every command also carries as `references/notices.md`.
 
 | Source | Author | License | What it gave |
 | :- | :- | :- | :- |
 | pstack | Lauren Tan | MIT | Principles and skills used across the commands, such as statecharts, root cause, interrogation, and the comment review |
 | Cursor's plugins: orchestrate, pr-review-canvas, create-plugin, and thermos | Cursor | MIT | The orchestrator's loop, the review walkthrough, agent and skill creation, and checks in the code and security reviews |
 | ponytail | DietrichGebert | MIT | The smallest-complete-change order for the build agents, the code review and audit, the debt ledger, and the help card |
+| andrej-karpathy-skills | multica-ai | MIT, declared without a license text | The Focus rules every agent works by, and the surgical-change rule of the build agents |
 | Harness2 | Google Research | Apache 2.0 | The cap on always-loaded text, and the pinned hashes of the license blocks |
 
-Every adapted item has one BibTeX entry in its command's `references/citations.md`, naming the exact upstream file, and `sync_agents.py --check` fails on a command file that no entry carries.
+Every adapted item has one BibTeX entry naming the exact upstream file, in its command's `references/citations.md` or in the shared source that carries it, and `sync_agents.py --check` fails on a command file that no entry carries.
 
 ## Index
 

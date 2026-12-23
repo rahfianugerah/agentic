@@ -19,6 +19,8 @@ Look for these, each as a finding only with a concrete case:
    - **platform:** the standard library or the platform already does it, or a new dependency covers a few lines
    - **one implementation:** an abstraction with one implementation, or a configuration nobody sets
    - **merge:** near-copies that must change together
+   - **shrink:** a block that far fewer plain lines replace, such as 200 that could be 50, with the shorter version sketched
+   - **stray:** a changed line that no acceptance line asks for
    - **split:** one function doing several unrelated jobs, split by job, never by line count and never into helpers that only make a function shorter
    - Nothing on the never-cut list is a Lean finding: validation at a trust boundary, error handling that prevents data loss, security, and accessibility.
 
