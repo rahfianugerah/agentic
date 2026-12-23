@@ -1,12 +1,17 @@
-"""The fast test suite of the harness. Run it directly: python scripts/harness/test_harness.py
+"""The test suite of the harness, run in parallel: python scripts/harness/test_harness.py
 
 It also runs every test in scripts/harness/tests/, which hold the tests of the generator and its checks. Each sandbox is built in code
 from the fixtures in tests/fixtures.py; only test_repository_is_in_sync reads the real tree.
 """
 
+import io
+import os
 import sys
+import time
 import tomllib
 import unittest
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -196,5 +201,38 @@ def load_tests(loader, tests, pattern):
     return tests
 
 
+def names(suite):
+    """The dotted name of every test in a suite."""
+    return [name for part in suite for name in (names(part) if isinstance(part, unittest.TestSuite) else [part.id()])]
+
+
+def run_one(name):
+    """Run one test by name in a worker: whether it passed, whether it was skipped, and its output."""
+    out = io.StringIO()
+    result = unittest.TextTestRunner(out).run(unittest.defaultTestLoader.loadTestsFromName(name))
+    return result.wasSuccessful() and result.testsRun == 1, bool(result.skipped), out.getvalue()
+
+
+def main():
+    """Run every test, one per task on half the cores, since nearly all the time goes to starting Python and git."""
+    start = time.monotonic()
+    loader = unittest.TestLoader()
+    tests = names(loader.loadTestsFromName("test_harness"))
+    if loader.errors:
+        print("\n".join(loader.errors), file=sys.stderr)
+        return 1
+    # A spawned worker imports from the current folder first, which may be any project's.
+    os.chdir(HERE)
+    # A forked worker skips atexit, which removes the fixture template.
+    with ProcessPoolExecutor(max(1, (os.cpu_count() or 1) // 2), mp_context=get_context("spawn")) as pool:
+        failed = skipped = 0
+        for passed, skip, out in pool.map(run_one, tests):
+            print("." if passed else f"\n{out}", end="", file=sys.stderr, flush=True)
+            failed, skipped = failed + (not passed), skipped + skip
+    print(f"\nRan {len(tests)} tests in {time.monotonic() - start:.0f}s: {failed} failed, {skipped} skipped", file=sys.stderr)
+    return 1 if failed else 0
+
+
 if __name__ == "__main__":
-    unittest.main(verbosity=1)
+    # With a test name or a flag, the plain unittest runner takes over.
+    unittest.main() if sys.argv[1:] else sys.exit(main())

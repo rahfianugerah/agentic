@@ -219,7 +219,7 @@ python scripts/harness/run_log.py start|result|decide|render --slug login-otp ..
 python scripts/harness/check_attribution.py --all                       # the tracked files, and the commits not yet pushed
 python scripts/harness/check_attribution.py --policy none --message MSG # one message under a standard's policy
 python scripts/harness/check_docs.py --all                              # the document format rules
-python scripts/harness/test_harness.py                                  # the full test suite, with every file in tests/
+python scripts/harness/test_harness.py                                  # the full test suite, with every file in tests/, in parallel
 ```
 
 `sync_agents.py` imports two modules that have no command of their own:
