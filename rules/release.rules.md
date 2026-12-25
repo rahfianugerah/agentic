@@ -27,12 +27,12 @@ A person who installs an APK by hand has no store to protect them. The release p
 ```mermaid
 flowchart TD
   L["List the commits since the last tag"] --> N["Write the notes"]
-  N --> B["Bump the version, then tag locally on main"]
+  N --> B["Bump the version, merged into main by the owner, then tag that merge commit locally"]
   B --> S["Owner builds the signed APK from the tag and tries it on a phone"]
   S --> Y{"Owner says yes to this version?"}
   Y -->|No| W["Stop, nothing is public"]
   Y -->|Yes| C{"Every APK check passes?"}
-  C -->|No| X["Delete the local tag, fix, tag the fix with the same version"]
+  C -->|No| X["Delete the local tag, merge the fix the same way, tag it with the same version"]
   X --> S
   C -->|Yes| P["Push the tag, create the draft"]
   P --> D{"Draft matches what the owner approved?"}
@@ -41,7 +41,7 @@ flowchart TD
   D -->|Yes| R["Publish as Latest"]
 ```
 
-**The tag is pushed only after the APK passes.** A local tag can still be deleted, and a pushed one never can, per [[versioning.rules.md]]. A version nobody received is not used up, so a fix found by a check keeps the number.
+**The bump and every fix reach `main` by the owner's pull request**, per [[branch.rules.md]], and the tag goes on the merge commit after a `git pull`. **The tag is pushed only after the APK passes.** A local tag can still be deleted, and a pushed one never can, per [[versioning.rules.md]]. A version nobody received is not used up, so a fix found by a check keeps the number.
 
 **One yes covers one version.** The owner gives it on the notes and the APK they tried, and it holds only while every check passes and the draft matches those notes.
 

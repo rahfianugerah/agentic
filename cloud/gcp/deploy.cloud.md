@@ -30,7 +30,7 @@ flowchart TD
   F --> P2["Phase 2, connect the trigger"]
   P2 --> P3["Phase 3, ongoing releases"]
   P3 --> K{"Kind of change?"}
-  K -->|Code| G["git push: the trigger owns the image"]
+  K -->|Code| G["Merge into main: the trigger owns the image"]
   K -->|Config| T["Terminal redeploy with the last tag"]
   K -->|Bad release| R["8.4 roll back: move traffic, never downgrade"]
 ```
@@ -80,7 +80,7 @@ That total is shared with every other service on the same database instance. **C
 | :- | :- | :- |
 | 1. Bootstrap | Once, for a new service | A person, by hand, from a terminal |
 | 2. Trigger | Once, right after bootstrap | A person, by hand, one command |
-| 3. Ongoing | Every release after that | `git push` |
+| 3. Ongoing | Every release after that | The owner's merge into `main` |
 
 **Phase 1 is mandatory and cannot be replaced by the trigger.** A trigger only swaps the container image. It does not create the service, does not set environment variables, and does not touch secrets. Those must exist first. Any value that can only be known after a service has a public URL, such as a token issuer or a CORS origin, can likewise only be filled in once Phase 1 has run.
 
@@ -702,9 +702,17 @@ Remove the leftover console substitutions: `_AR_HOSTNAME`, `_AR_PROJECT_ID`, `_A
 
 **Verifying that the build turned green is not enough.**
 
+Commit on `dev`, or on a working branch on a trunk project, then reach `main` by the owner's pull request, per [[branch.rules.md]]. The merge starts the build, and nothing is pushed to `main`:
+
 ```bash
+git switch [dev, or a new working branch]
 git commit --allow-empty -m "chore: test the deploy trigger"
-git push origin main
+git push -u origin HEAD
+```
+
+Once it is merged into `main`:
+
+```bash
 gcloud builds list --region=global --limit=3
 gcloud run services describe [SERVICE] --region asia-southeast1 \
   --format="value(spec.template.spec.containers[0].image)"
@@ -716,11 +724,9 @@ The image must come from the project's own Artifact Registry repository, not fro
 
 ### 8.1 Code Change
 
-```bash
-git push origin main
-```
+The owner merges the pull request into `main`, per [[branch.rules.md]]. The trigger builds and deploys that merge.
 
-That is the whole procedure, with one exception. **If the release carries a new migration revision, run the migration job from 6.12 first, then push.** Migrating after the push leaves the new code running against the old schema.
+That is the whole procedure, with one exception. **If the release carries a new migration revision, run the migration job from 6.12 first, then merge.** Migrating after the merge leaves the new code running against the old schema.
 
 ### 8.2 Config-Only Change
 
@@ -741,7 +747,7 @@ gcloud run services describe [SERVICE] --region asia-southeast1 \
 
 Frontend only. **Changing the baked API base URL, the product name, or a build-time flag is not a config change and cannot be fixed by redeploying.**
 
-If the value is a `cloudbuild.yaml` default, edit it, commit, and push. If it is `_API_BASE_URL`, update the trigger substitution and push a commit to force a rebuild:
+If the value is a `cloudbuild.yaml` default, edit it, commit, and promote it to `main`. If it is `_API_BASE_URL`, update the trigger substitution, then promote a commit to force a rebuild:
 
 ```bash
 gcloud builds triggers update github [REPO_NAME]-main --region=global \
