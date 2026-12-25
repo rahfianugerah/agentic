@@ -110,8 +110,8 @@ The user's explicit instruction **is** that human approval. The AI carries the d
 It follows that an AI must never:
 
 - Approve a pull request through a review, including one it did not open.
-- Use an administrator override, a force merge, or any path that bypasses branch protection.
-- Merge a pull request whose required approval is missing, on the grounds that it was told to merge.
+- Use an administrator override, a force merge, or any path that bypasses branch protection. **The one exception is the command under "The Owner's Merge" in [[branch.rules.md]]**, with all three of its steps, on the owner's explicit instruction for that pull request.
+- Merge a pull request whose required approval is missing, on the grounds that it was told to merge. On the owner's own pull request, the approval is the comment that names the reviewed commit, and it exists before the merge.
 - Mark a Test Plan item as verified when it did not actually run that step. Reporting an unrun check as passed is a fabrication, and it is worse here than anywhere else because the Test Plan is what the approval is given against.
 
 ### When Something Blocks the Merge
@@ -124,12 +124,13 @@ An AI that opens or merges a pull request records no attribution in the pull req
 
 ## When to Open One
 
-Not every change needs a pull request. Use judgement, and default to the cheaper option.
+**Every change into `main` is a pull request the repository owner opens and merges**, per [[branch.rules.md]]. The choice below is about work that lands on `dev`, where not every change needs one. Use judgement there, and take the cheaper option.
 
 | The change | Do this |
 | :- | :- |
-| A typo, a comment, a version bump | Commit straight to the default branch |
-| A small fix, one or two commits | Merge the branch directly, no PR |
+| Anything into `main`, a one-line fix on a trunk project included | Always a PR, opened and merged by the owner |
+| On `dev`: a typo, a comment, a version bump | Commit straight to `dev` |
+| On `dev`: a small fix, one or two commits | Merge the branch directly, no PR |
 | A feature, a refactor, a migration | Open a PR |
 | An experiment worth remembering | Open a PR, even if you merge it yourself a minute later |
 | Anything you might want to find again in a year | Open a PR |

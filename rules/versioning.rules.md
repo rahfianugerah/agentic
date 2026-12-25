@@ -208,8 +208,8 @@ git tag -a "v$V" -m "v$V"
 
 ## The Tag Is Cut on main
 
-1. **The bump is its own commit**, made on the default branch, and it changes the manifest and its lockfile together: `chore(release): bump the version to 1.2.0`, with the body naming what the release holds, per [[commit.rules.md]]. A version bump needs no pull request, per [[pr.rules.md]]. A bump commit that does not touch the manifest is not a bump.
-2. **The tag is cut on `main`, never on `dev` or `staging`.** On a promotion project the bump commit rides the promotion, and the tag goes on the merge commit of the `staging` > `main` pull request. On a trunk project it goes on the bump commit itself, per [[branch.rules.md]].
+1. **The bump is its own commit**, made on `dev`, or on a working branch on a trunk project, and it changes the manifest and its lockfile together: `chore(release): bump the version to 1.2.0`, with the body naming what the release holds, per [[commit.rules.md]]. On `dev` it needs no pull request. On a trunk project it reaches `main` by the owner's pull request, like every change, per [[branch.rules.md]]. A bump commit that does not touch the manifest is not a bump.
+2. **The tag is cut on `main`, never on `dev` or `staging`.** On a promotion project the bump commit rides the promotion, and the tag goes on the merge commit of the `staging` > `main` pull request. On a trunk project it goes on the merge commit of the pull request that carries the bump.
 3. **The tag is read from the manifest by command, never typed**, with the commands in the guardrail sections above, and it is annotated.
 
 **A forgotten bump fails at step 3, by design.** If the manifest was never raised, the command reads the previous version, and git refuses with `fatal: tag 'v1.2.0' already exists`. Go back and bump the manifest. Never delete the old tag to make room.
