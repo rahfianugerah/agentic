@@ -24,7 +24,7 @@ The `fit` mode fits agentic to one project's standard: it shows what the standar
    - A setting with no source: a `standard.toml` holding `reply_language` and `ai_attribution`, its only two keys.
    - A project with no standard of its own that should share one: an import line, `@<folder>`, in its `CLAUDE.md` or `AGENTS.md`.
 
-   A floor file, `security.rules.md`, `env.rules.md`, `secret.rules.md`, or `data.rules.md`, is never proposed as missing: it always also comes from `~/agentic`, and the project's file only adds to it.
+   A floor file, `security.rules.md`, a rule file of the `security/` folder, `env.rules.md`, `secret.rules.md`, or `data.rules.md`, is never proposed as missing: it always also comes from `~/agentic`, and the project's file only adds to it.
 4. **Ask.** Show the owner the proposals, one line each, and record each choice with `run_log.py decide`. Nothing is written before a yes.
 5. **Set up** only the items chosen, per "Set Up".
 6. **Confirm.** Run `standard.py` again with the same slug, and show the owner what changed in `files`, `missing`, `shadowed`, and `aliases`.

@@ -13,7 +13,7 @@ Every role command follows this protocol, whether the owner typed it or another 
 5. **Launch the agents.** Independent tasks go in one message, with at most three build agents at once. **One launch does one brief.** An agent that has returned its report is finished: the next task, a fix, a recheck, and an answered `Blocked` each take a new launch, with the paths of the reports it needs in `reports`. A finished agent kept for more work rereads all of its earlier work on every step, about twice what a new launch reads.
 6. **Save every report and record every result**, per "Reports".
 7. **Record every decision** that shapes the run: a route, a gate, a change of scope, a fix round, or a skipped step.
-8. **Commit locally** where the run commits, per "Language and Commits". A push, a pull request, or a merge waits for the owner.
+8. **Commit locally, on a working branch or `dev` and never on `main`**, where the run commits, per "Language and Commits". A push, a pull request, or a merge waits for the owner.
 9. **Render the run report** at the close, or when the run stops at a gate, per "The Run Report". When `render` refuses, because its screen found secret-shaped text, render again with the flagged text removed, and say so in the reply.
 10. **Reply to the owner** in the standard's `reply_language`, and name the run report.
 

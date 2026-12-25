@@ -5,6 +5,7 @@
 ![Cloud Run](https://img.shields.io/badge/Cloud_Run-Deploy-4285F4?logo=googlecloud&logoColor=white)
 ![Obsidian](https://img.shields.io/badge/Obsidian-Vault-7C3AED?logo=obsidian&logoColor=white)
 ![Rules](https://img.shields.io/badge/Rules-34-4C1D95)
+![Security](https://img.shields.io/badge/Security-15-4C1D95)
 ![Components](https://img.shields.io/badge/Components-27-4C1D95)
 ![Templates](https://img.shields.io/badge/Templates-22-4C1D95)
 ![Agents](https://img.shields.io/badge/Agents-9-4C1D95)
@@ -188,7 +189,7 @@ Each run resolves its standard once, with `scripts/harness/standard.py`, and eve
 2. **The folder the project's `CLAUDE.md` or `AGENTS.md` imports**, found by walking up from an `@path` line. A team project that imports a team's standard folder runs on that folder.
 3. **`~/agentic`**, for a project that names no standard.
 
-- **The security floor always also comes from `~/agentic`**: `security.rules.md`, `env.rules.md`, `secret.rules.md`, and `data.rules.md`. A project's own file can only add to it.
+- **The security floor always also comes from `~/agentic`**: `security.rules.md`, every rule file in `security/`, `env.rules.md`, `secret.rules.md`, and `data.rules.md`. A project's own file can only add to it.
 - **Review and verify resolve at the base commit**, so a change cannot weaken the rules it is judged by.
 - **A rule the standard lacks is listed, never borrowed.** The agent follows the project's code there and says so, so a personal rule never leaks into a team's project.
 
@@ -235,6 +236,7 @@ Nothing here is model-specific. A different assistant reads the same markdown an
 | Contents | Description |
 | :- | :- |
 | [rules/](rules/) | How code, commits, documents, tests, and secrets are handled. Every project on this standard follows these |
+| [security/](security/README.md) | The security standard by subject, from day zero of a new project to the pipeline that ships it. Applies to every project, whatever its own standard |
 | [ai/](ai/) | Machine learning and deep learning standards, kept separate because AI projects fail differently |
 | [component/frontend/](component/frontend/README.md) | UI component standards on HeroUI, the frontend performance budgets, and the Playwright tests |
 | [component/backend/](component/backend/README.md) | Backend performance on FastAPI and SQLAlchemy, and the pytest tests against PostgreSQL |
@@ -269,7 +271,7 @@ Grouped by when you reach for them, not by importance. A rule is not optional be
 
 | Document | Owns |
 | :- | :- |
-| [[branch.rules.md]] | The two branch shapes, trunk and promotion, and which one a project declares |
+| [[branch.rules.md]] | `main` as the protected default branch only the owner merges into, and the two branch shapes, trunk and promotion |
 | [[commit.rules.md]] | Conventional Commits, an `exp` type for experiments, and what never enters a commit |
 | [[versioning.rules.md]] | Semantic Versioning: which commit raises MAJOR, MINOR, or PATCH, the reset, version 0, and the tag on `main` |
 | [[release.rules.md]] | The GitHub release of an `.apk`: the tag, the short notes with what changed, what was fixed, and the impact, the signing key, and the checks before it is public |
@@ -291,7 +293,7 @@ Grouped by when you reach for them, not by importance. A rule is not optional be
 | [[env.rules.md]] | Why a real environment file is never read, what belongs in a table instead, and the notebook cell |
 | [[path.rules.md]] | Every path relative to a named anchor, and the three path namespaces that never mix |
 | [[secret.rules.md]] | Which values are secrets, where each one lives, and why a frontend holds none |
-| [[security.rules.md]] | The OWASP checklist, the stack controls it turns into, personal data, and the audit trail |
+| [[security.rules.md]] | The review process, severity, and report format, day zero for a new project, and the index of every file in `security/` |
 | [[auth.rules.md]] | One identity source, one identity key, one swappable abstraction, and the non-human account |
 | [[repository.rules.md]] | One deployable per repository, git hygiene, and what every project documents |
 | [[stacks.rules.md]] | The stack every project starts from, the commands each layer runs, and what needs a written exception |
@@ -402,7 +404,7 @@ The stack of this personal standard. The harness names none of it: an agent read
 
 ## Credits
 
-The harness adapts skills, agent prompts, and methods from five open-source sources. **Every adaptation is rewritten for this repository; only the license texts are copied, byte for byte, in [[THIRD_PARTY_NOTICES.md]]**, which every command also carries as `references/notices.md`.
+The harness adapts skills, agent prompts, and methods from six open-source sources. **Every adaptation is rewritten for this repository; only the license texts are copied, byte for byte, in [[THIRD_PARTY_NOTICES.md]]**, which every command also carries as `references/notices.md`.
 
 | Source | Author | License | What it gave |
 | :- | :- | :- | :- |
@@ -410,6 +412,7 @@ The harness adapts skills, agent prompts, and methods from five open-source sour
 | Cursor's plugins: orchestrate, pr-review-canvas, create-plugin, and thermos | Cursor | MIT | The orchestrator's loop, the review walkthrough, agent and skill creation, and checks in the code and security reviews |
 | ponytail | DietrichGebert | MIT | The smallest-complete-change order for the build agents, the code review and audit, the debt ledger, and the help card |
 | andrej-karpathy-skills | multica-ai | MIT, declared without a license text | The Focus rules every agent works by, and the surgical-change rule of the build agents |
+| Claude-Red | SnailSploit and Kai Aizen | MIT | The stricter controls in `security/`: the defence against each technique, and none of the techniques |
 | Harness2 | Google Research | Apache 2.0 | The cap on always-loaded text, and the pinned hashes of the license blocks |
 
 Every adapted item has one BibTeX entry naming the exact upstream file, in its command's `references/citations.md` or in the shared source that carries it, and `sync_agents.py --check` fails on a command file that no entry carries.
@@ -450,6 +453,25 @@ Every adapted item has one BibTeX entry naming the exact upstream file, in its c
 - [[stacks.rules.md]]
 - [[testing.rules.md]]
 - [[versioning.rules.md]]
+
+### Security
+
+- [[security/README.md]]
+- [[awareness.rules.md]]
+- [[input.rules.md]]
+- [[sql.rules.md]]
+- [[web.rules.md]]
+- [[identity.rules.md]]
+- [[access.rules.md]]
+- [[crypto.rules.md]]
+- [[privacy.rules.md]]
+- [[endpoint.rules.md]]
+- [[files.rules.md]]
+- [[supply.rules.md]]
+- [[infrastructure.rules.md]]
+- [[native.rules.md]]
+- [[model.rules.md]]
+- [[device.rules.md]]
 
 ### Deploy
 

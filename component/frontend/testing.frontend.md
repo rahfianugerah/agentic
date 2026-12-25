@@ -115,12 +115,14 @@ on:
   schedule:
     - cron: "0 17 * * *"
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: 20
       - run: npm ci
@@ -130,6 +132,7 @@ jobs:
           BASE_URL: ${{ vars.STAGING_URL }}
 ```
 
+- **Every action is pinned to a full commit SHA, and the token only reads**, per [[supply.rules.md]]. Look up the current release when copying this, and update the SHA and the comment together.
 - **A schedule runs from the default branch only.** A workflow that exists only on `dev` never fires while `main` is the default.
 - **`bash scripts/test-all.sh`, not `scripts/test-all.sh`.** A file created on Windows reaches git without the execute bit, and the runner stops with `Permission denied`.
 - Outside GitHub, the same run is one scheduler line on a machine whose clock is WIB: `0 0 * * * cd /path/to/project && bash scripts/test-all.sh`.

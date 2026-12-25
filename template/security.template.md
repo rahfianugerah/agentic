@@ -11,9 +11,11 @@ tags:
 > [!example]
 > Copy the block below into `SECURITY.md` at the repository root. Replace every `[bracketed]` passage, and keep the private reporting channel: a vulnerability reported in public is a vulnerability handed to everyone before it is fixed.
 
-Every repository carries this file, per [[repository.rules.md]]. It follows the formatting rules in [[docs.rules.md]] but not the README shape: no badge row and no table of contents. It tells an outsider how to report a flaw, and records the controls in place, the risks the owner accepted, and the last audit. The security-engineer agent keeps those three current, per [[AGENTS.md]]; the rules the controls come from are [[security.rules.md]], never named in the file itself.
+Every repository carries this file, per [[repository.rules.md]]. It follows the formatting rules in [[docs.rules.md]] but not the README shape: no badge row and no table of contents. It tells an outsider how to report a flaw, and records the project's security profile, the controls in place, the risks the owner accepted, and the last audit. The security-engineer agent keeps those four current, per [[AGENTS.md]]; the rules the controls come from are [[security.rules.md]], never named in the file itself.
 
 **An accepted risk is a medium or low finding scheduled for later, or a residual risk with no fix available yet.** It is never a security requirement switched off, and never a critical or high finding.
+
+**The Security Profile is written before the first feature**, per "Day Zero" in [[awareness.rules.md]], and updated in the same change as a new way in, a new kind of data, or a new outside service. It lists only threats that already have a control. One that has none yet is fixed first, or goes to Accepted Risks. It names no internal host, no person, and no gap, and is read once more before the repository is made public.
 
 **Accepted Risks stays only while the repository is private.** A public list of known weaknesses is a map for an attacker, so remove that section before the repository is made public, and keep the record in a vault `decision` note instead.
 
@@ -74,6 +76,23 @@ Details are published only after a fix is released, or after 90 days, whichever 
 - Denial of service by volume.
 - A scanner's output with no demonstrated impact.
 
+## Security Profile
+
+**Data this project holds:**
+
+| Data | Class | Kept for |
+| :- | :- | :- |
+| [Account email] | [Protected] | [Until the account is deleted] |
+
+**Ways in, and what stops their abuse:**
+
+| Way in | Who could abuse it, and what they would reach | Control | Tested by |
+| :- | :- | :- | :- |
+| [Sign-in] | [Anyone with a leaked password: one account] | [Passkey, rate limit, alert] | [`tests/security/test_sign_in.py`] |
+| [Pull request] | [A contributor: the build and its secrets] | [No secret in a pull request build, owner's review] | [Workflow permissions check] |
+
+**Topics that apply:** [input, web, identity, access, cryptography, data protection, API, database, files, supply chain, infrastructure, models, devices, native code]. Left out: [topic, and why].
+
 ## Security Controls
 
 | Control | Where it is enforced |
@@ -96,4 +115,5 @@ Details are published only after a fix is released, or after 90 days, whichever 
 
 - [[repository.rules.md]]
 - [[security.rules.md]]
+- [[awareness.rules.md]]
 - [[docs.rules.md]]

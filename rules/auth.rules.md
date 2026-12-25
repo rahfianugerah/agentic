@@ -114,13 +114,13 @@ Do not guess these values or copy them from an unrelated environment. Confirm th
 
 ### Step 2: Validate the Token on the Backend
 
-Fetch and cache the key set, then verify every incoming request against it. Do not fetch the key set on every request; cache it and only refetch when a `kid` is unknown.
+Fetch and cache the key set, then verify every incoming request against it. Do not fetch the key set on every request. Cache it for at most one hour, so a withdrawn key stops working the same day, and refetch earlier only when a `kid` is unknown. In PyJWT that is `lifespan`, never `cache_keys=True`, whose cache does not expire.
 
 ```python
 import jwt
 from jwt import PyJWKClient
 
-jwks = PyJWKClient(SSO_JWKS_URL, cache_keys=True)
+jwks = PyJWKClient(SSO_JWKS_URL, lifespan=3600)
 
 
 def current_user(request):
@@ -198,7 +198,7 @@ Recognize it instead at the service's single authorization chokepoint, by its id
 - The auth mode switch works for at least `local`, `dev`, and `stopgap`, and switching modes does not change route code.
 - Every data route reads `auth = { subject, groups }` and uses `require_role`. Only health and login are public.
 - No token is stored in `localStorage` or `sessionStorage`. The browser holds only an `HttpOnly` cookie.
-- Access tokens are RS256, validated offline through a cached key set, and every token has an `exp`.
+- Access tokens are RS256, validated offline through a key set cached for at most one hour, and every token has an `exp`.
 - Refresh tokens rotate, are stored server-side as a hash, and are revoked on logout and on reuse detection.
 - Passwords exist only as an Argon2id or bcrypt hash, sealed at rest with AES-256-GCM per [[security.rules.md]]. No plaintext password, and no reversible transform of one, exists in any database or in the repository.
 - Production rejects the dev mode, the cookie is secure, public docs are closed, login is rate-limited, and the signing key is persistent and backed up separately.

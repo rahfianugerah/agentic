@@ -12,7 +12,7 @@ Every rule file in this folder owns one subject and is named `<subject>.rules.md
 | [[auth.rules.md]] | One identity source, one identity key, one swappable abstraction, and the non-human account |
 | [[automation.rules.md]] | Scheduled and triggered work: one folder, deployed apart, tested before release, with a force stop |
 | [[badge.rules.md]] | shields.io badges: the two kinds, the product name, and Title Case on every state |
-| [[branch.rules.md]] | The two branch shapes, trunk and promotion, and which one a project declares |
+| [[branch.rules.md]] | `main` as the protected default branch only the owner merges into, and the two branch shapes, trunk and promotion |
 | [[callout.rules.md]] | The callout types, where one is required, and where it is forbidden |
 | [[chatbot.rules.md]] | Every model reply in TOON and checked by the server, and one guardrail file per field the chatbot may answer |
 | [[codes.rules.md]] | The rules a tool enforces with their settings, YAGNI, KISS, DRY, no quick fix, the comment policy, directory boundaries, and the Python environment |
@@ -35,7 +35,7 @@ Every rule file in this folder owns one subject and is named `<subject>.rules.md
 | [[report.rules.md]] | Where an agent report is written, its file name, timestamp, levels, and statuses |
 | [[repository.rules.md]] | One deployable per repository, git hygiene, and what every project documents |
 | [[secret.rules.md]] | Which values are secrets, where each one lives, and why a frontend holds none |
-| [[security.rules.md]] | The OWASP checklist, the stack controls it turns into, personal data, and the audit trail |
+| [[security.rules.md]] | The review process, severity, and report format, day zero for a new project, and the index of every file in `security/` |
 | [[srs.rules.md]] | The numbered, checkable requirements that follow the PRD and precede the code |
 | [[stacks.rules.md]] | The stack every project starts from, and what needs a written exception |
 | [[testing.rules.md]] | Where each kind of test lives in this stack: the tool, the folder, and the command that runs it |

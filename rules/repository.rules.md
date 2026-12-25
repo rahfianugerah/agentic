@@ -65,6 +65,7 @@ Point every reference, in documentation and in a runbook, at the new repositorie
 - Maintain a `.gitignore` excluding at minimum `.env`, database files (`*.db`, `*.sqlite*`), `uploads/`, `sessions/`, `node_modules/`, `__pycache__/`, and build artifacts.
 - Never commit a database file or user data.
 - Write meaningful commit messages, per [[commit.rules.md]]. Use a branch for a large change, per [[branch.rules.md]].
+- **`main` is the default branch and is protected from the first push**, and only the owner opens and merges a pull request into it, per [[branch.rules.md]].
 - Keep the permanent branches the project's shape declares, and promote a change through a pull request at every stage, per [[branch.rules.md]]. Nothing else lives on the remote long-term.
 
 ## Configuration and Documentation
@@ -81,12 +82,13 @@ Point every reference, in documentation and in a runbook, at the new repositorie
 | :- | :- | :- | :- |
 | `LICENSE` | Root | [[license.template.md]] | `Proprietary` for a private project, one word and nothing else; the full license text for a published one |
 | `CODE_OF_CONDUCT.md` | Root | [[code-of-conduct.template.md]] | How people behave in the project, how to report a problem, and how it is enforced |
-| `SECURITY.md` | Root | [[security.template.md]] | Supported versions, the private channel for reporting a vulnerability, and the response times |
+| `SECURITY.md` | Root | [[security.template.md]] | The Security Profile, supported versions, the private channel for reporting a vulnerability, and the response times |
 | `CONTRIBUTING.md` | Root | [[contributing.template.md]] | Setup, branches, commits, pull requests, tests, and where to report a bug |
 | `docs/PRD.md` | `docs/` | [[prd.template.md]] | The goal, the problem, the users, and the non-goals, per [[prd.rules.md]] |
 
 - **The four root files are where GitHub looks for them.** It shows the license in the sidebar, the security policy under the Security tab, and the code of conduct and the contributing guide on every new issue and pull request.
 - **A private project still carries them.** A collaborator, a contractor, or an agent added later reads them before touching anything, and a repository made public later is ready on the day it is published.
+- **The Security Profile is filled in before the first feature**, per "Day Zero" in [[awareness.rules.md]]: the data, every way in, each threat with its control and its test, and the security topics that apply.
 - **These files state the project's own conventions and never name the standards in this vault**, which is private, per [[docs.rules.md]].
 - They sit beside the documents [[docs.rules.md]] lists for every project: the README, `docs/SRS.md`, `.env.example`, and `API.md` or `MODEL.md` where they apply.
 
@@ -121,8 +123,9 @@ Point every reference, in documentation and in a runbook, at the new repositorie
 - The repository holds one deployable, named `[APP]-backend` or `[APP]-frontend`, and no repository holds both halves.
 - Where a combined repository was split, the pre-split state is frozen on a protected `legacy` branch, the old repository is archived rather than deleted, and every reference points at the new repositories.
 - Git is initialized with a correct `.gitignore`, and no secret or database file is committed.
+- `main` is the default branch on GitHub, and its protection is in force, checked with the command in [[branch.rules.md]].
 - `.env.example` and the README are complete.
-- `LICENSE`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CONTRIBUTING.md`, and `docs/PRD.md` exist, each started from its template.
+- `LICENSE`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CONTRIBUTING.md`, and `docs/PRD.md` exist, each started from its template, and `SECURITY.md` holds a filled-in Security Profile.
 - Migrations run cleanly from an empty database.
 - Logs go to stdout without personal data, configuration failures fail fast, and no validation fails open silently.
 - The smoke test passes.

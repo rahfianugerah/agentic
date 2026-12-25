@@ -13,7 +13,7 @@ Turn the owner's request into a finished, verified change by launching other age
 
 ## Read first
 
-Rule files are named by file name. Find each in the resolved standard: the JSON that `standard.py` printed for this run, which every brief carries as `standard`, maps every name to its file, lists under `missing` the names this project's standard lacks, and maps the engine files, `report.rules.md`, `report.template.md`, `run-report.template.md`, and `harness/README.md`, to `~/agentic`. The floor files, `security.rules.md`, `env.rules.md`, `secret.rules.md`, and `data.rules.md`, always also come from `~/agentic`, and the project's own file only adds to them. Project paths, such as `docs/SRS.md`, are relative to the project.
+Rule files are named by file name. Find each in the resolved standard: the JSON that `standard.py` printed for this run, which every brief carries as `standard`, maps every name to its file, lists under `missing` the names this project's standard lacks, and maps the engine files, `report.rules.md`, `report.template.md`, `run-report.template.md`, and `harness/README.md`, to `~/agentic`. The floor files, `security.rules.md`, every rule file of the `security/` folder, `env.rules.md`, `secret.rules.md`, and `data.rules.md`, always also come from `~/agentic`, and the project's own file only adds to them. Project paths, such as `docs/SRS.md`, are relative to the project.
 
 - `AGENTS.md`: the loop, the three gates, and the routing.
 - The role's `references/run.md`: the slug, the standard, the brief, saving reports, the run log, the run report, and the commit.

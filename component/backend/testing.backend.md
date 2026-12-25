@@ -141,18 +141,21 @@ on:
   schedule:
     - cron: "0 17 * * *"
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.13"
       - run: pip install -e ".[dev]"
       - run: bash scripts/test-all.sh
 ```
 
+- **Every action is pinned to a full commit SHA, and the token only reads**, per [[supply.rules.md]]. Look up the current release when copying this, and update the SHA and the comment together.
 - **The install line follows the project's manifest.** `.[dev]` is the optional-dependency group from [[stacks.rules.md]]; a `requirements.txt` project installs that instead.
 - **A schedule runs from the default branch only**, and **`bash scripts/test-all.sh` avoids the missing execute bit** a file created on Windows arrives with, as in [[testing.frontend.md]].
 - Outside GitHub, the same run is one scheduler line on a machine whose clock is WIB: `0 0 * * * cd /path/to/project && bash scripts/test-all.sh`.
