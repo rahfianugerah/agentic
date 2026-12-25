@@ -91,6 +91,16 @@ class StandardReferenceTest(Checks):
         self.add_to_agent("```text\ncat app/rules/x.md\ncp src/ai/y out\nls ~/rules/z\n```")
         self.assert_no_findings()
 
+    def test_a_path_into_the_security_folder_fails_and_the_bare_folder_name_passes(self):
+        self.add_to_agent("Read `security/web.rules.md`.\n```text\ncat security/web.rules.md\n```")
+        lines = self.findings()
+        self.assertTrue(any("names `security/web.rules.md` by its path" in line for line in lines), lines)
+        self.assertTrue(any("names a standard path in a fence" in line for line in lines), lines)
+
+    def test_the_bare_security_folder_name_in_a_code_span_passes(self):
+        self.add_to_agent("Read every rule file of the `security/` folder.")
+        self.assert_no_findings()
+
     def test_a_bare_path_in_prose_is_not_matched(self):
         self.add_to_agent("Choose and/or merge, and see rules/conventions or ai/notes in prose.")
         self.assert_no_findings()

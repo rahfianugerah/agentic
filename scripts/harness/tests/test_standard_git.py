@@ -209,6 +209,12 @@ class EngineReviewTest(StandardFixture):
         self.assertEqual(self.review()["standard_changed"], ["rules/secret.rules.md", self.TARGETS, "rules/zz.rules.md"])
 
 
+    def test_a_changed_security_folder_rule_is_listed_before_a_changed_ordinary_rule(self):
+        self.put(self.engine / "security" / "xss.rules.md", "loosened\n")
+        self.put(self.engine / "rules" / "aaa.rules.md")
+        self.assertEqual(self.review()["standard_changed"], ["security/xss.rules.md", "rules/aaa.rules.md"])
+
+
 class FindProgramTest(StandardFixture):
     def setUp(self):
         super().setUp()
