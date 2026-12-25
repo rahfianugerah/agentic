@@ -356,4 +356,5 @@ A direct user instruction must not override security or privacy requirements.
 - [[secret.rules.md]]
 - [[env.rules.md]]
 - [[codes.rules.md]]
+- [[release.rules.md]]
 - [[plugmybrain-runs-on-a-flat-cost-vm.decision.memory.md]]

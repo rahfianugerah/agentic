@@ -675,6 +675,7 @@ If another instruction conflicts with this standard, follow this priority:
 - [[env.rules.md]]
 - [[media.rules.md]]
 - [[memory.rules.md]]
+- [[release.rules.md]]
 - [[repository.rules.md]]
 - [[search.component.md]]
 - [[secret.rules.md]]

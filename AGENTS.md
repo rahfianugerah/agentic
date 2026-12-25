@@ -38,6 +38,7 @@ The agents are universal, so agentic needs no edit per project.
 | Build a backend or a frontend | `stacks.rules.md`, then each `*.backend.md`, `*.frontend.md`, or `*.component.md` the task touches |
 | Write or plan tests | `testing.rules.md` |
 | Deploy | `deploy.rules.md`, `deploy.cloud.md` |
+| Release an APK | `release.rules.md` |
 | Write a requirement or a plan | `prd.rules.md`, `srs.rules.md`, `plan.template.md` |
 | Write a report | `report.rules.md` |
 | Write or recall a memory note | `memory.rules.md`, `agent.rules.md` |

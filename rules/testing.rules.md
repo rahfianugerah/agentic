@@ -141,4 +141,5 @@ Run against the live system, for as long as it runs.
 - [[performance.backend.md]]
 - [[performance.frontend.md]]
 - [[deploy.rules.md]]
+- [[release.rules.md]]
 - [[report.rules.md]]

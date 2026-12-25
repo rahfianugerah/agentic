@@ -69,7 +69,7 @@ These always go through a secret manager, never a plain environment variable:
 - An API key or token for a third party: a model provider key, a payment gateway key, a webhook signing secret, a dataset host token, an experiment tracker key.
 - An API key this service issues to another service, per the machine-to-machine rules in [[security.rules.md]].
 - A token signing key. For RS256 this is the private half; the public half is published at the discovery endpoint per [[auth.rules.md]] and is not a secret.
-- Any private key or certificate file: `.pem`, `.key`, `.p12`, `.pfx`, `.jks`.
+- Any private key or certificate file: `.pem`, `.key`, `.p12`, `.pfx`, `.jks`, `.keystore`. An Android signing key is one, and losing it ends every update of the app, per [[release.rules.md]].
 - A cloud service account JSON key, where one is genuinely unavoidable. Prefer workload identity and no key at all.
 - A session or cookie signing secret. Forging it forges sessions, so it is key material even though it is not called a key.
 - A standalone password, including an SMTP password and a database password. See "Where a Value Is Both" below.
@@ -234,4 +234,5 @@ A direct user instruction must not override security or privacy requirements. If
 - [[auth.rules.md]]
 - [[deploy.rules.md]]
 - [[deploy.cloud.md]]
+- [[release.rules.md]]
 - [[stacks.rules.md]]

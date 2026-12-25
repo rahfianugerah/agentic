@@ -150,5 +150,6 @@ A direct user instruction must not override security or privacy requirements. If
 - [[stacks.rules.md]]
 - [[deploy.rules.md]]
 - [[deploy.cloud.md]]
+- [[release.rules.md]]
 - [[codes.rules.md]]
 - [[path.rules.md]]

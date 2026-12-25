@@ -21,7 +21,7 @@ Rule files are named by file name. Find each in the resolved standard: the JSON 
 - `codes.rules.md` in full, and the rules for what the change touches, where the standard has them:
   - an endpoint: `api.rules.md` and `auth.rules.md`; the database: `database.rules.md` and `performance.backend.md`; a chatbot: `chatbot.rules.md`
   - a dependency or a new tool: `stacks.rules.md`; a screen: `stacks.rules.md`, each `*.component.md` the screen uses starting with `uix.component.md`, and `performance.frontend.md`
-  - a test: `testing.rules.md`, `testing.backend.md`, and `testing.frontend.md`; a path or configuration: `path.rules.md` and `env.rules.md`; a document: `docs.rules.md`
+  - a test: `testing.rules.md`, `testing.backend.md`, and `testing.frontend.md`; a path or configuration: `path.rules.md` and `env.rules.md`; a document: `docs.rules.md`; an APK release or its notes: `release.rules.md`
 - `stacks.rules.md` for the lint, format, and type commands, and `testing.rules.md` for the test commands.
 - The code around each change, through the project's code map, to find what already exists.
 

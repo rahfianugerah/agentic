@@ -30,6 +30,7 @@ Every rule file in this folder owns one subject and is named `<subject>.rules.md
 | [[pr.rules.md]] | When a pull request is worth opening, what an experiment must record, and when an AI may open or merge one |
 | [[prd.rules.md]] | The PRD every project carries, written before the code, and the non-goals that bound it |
 | [[pwa.rules.md]] | The PWA layer of a frontend: manifest, icons, and offline behavior |
+| [[release.rules.md]] | The GitHub release of an `.apk`: the tag, the short notes with what changed, what was fixed, and the impact, the signing key, and the checks before it is public |
 | [[report.automation.md]] | What an automated report delivers: the header, the caption, the file type, the numbers, and the colours |
 | [[report.rules.md]] | Where an agent report is written, its file name, timestamp, levels, and statuses |
 | [[repository.rules.md]] | One deployable per repository, git hygiene, and what every project documents |
@@ -216,6 +217,13 @@ Each entry credits where the idea came from: the publisher of an outside standar
   author={rahfianugerah},
   year={2026},
   url={https://github.com/rahfianugerah/agentic}
+}
+
+@misc{rule_release_rules,
+  title={Keep a Changelog 1.1.0},
+  author={Olivier Lacan},
+  url={https://keepachangelog.com/en/1.1.0/},
+  note={Adapted for this repository by rahfianugerah}
 }
 
 @misc{rule_report_automation,

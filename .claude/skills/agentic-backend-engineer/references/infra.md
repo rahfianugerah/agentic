@@ -43,6 +43,8 @@ How `backend-engineer` builds one infrastructure task, prepares and runs a relea
 
 Two launches, each its own task with its own saved brief. The owner's yes sits between them.
 
+**The release of an APK follows `release.rules.md` in place of a runbook.** Prepare returns the notes, the bump, and the commands for the local tag, the signed build, the APK checks, the draft, and the publish. The owner then builds the APK, tries it, and says yes to the version, with the result of the update on their phone and, for a first release, the certificate digest. The Release launch quotes those two, runs every other APK check first, and a failed one ends it `Blocked` with the tag still local. Only then does it push the tag, create the draft, compare it with the approved notes, and publish. There is no rollback: a wrong release gets the next PATCH.
+
 ### Prepare
 
 **Followed by `backend-engineer` in the `deploy` mode, before the owner's yes.** It changes nothing deployed.

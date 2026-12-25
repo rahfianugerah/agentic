@@ -14,11 +14,11 @@ tags:
 
 ## Core Requirement
 
-Every repository that ships something carries a version in the form `MAJOR.MINOR.PATCH`, following **Semantic Versioning 2.0.0**. That covers a backend, a frontend, a Node.js service, a CLI, and a library: any project with a `package.json` or a `pyproject.toml`. A repository that never releases, such as this vault or an experiment repository, carries none.
+Every repository that ships something carries a version in the form `MAJOR.MINOR.PATCH`, following **Semantic Versioning 2.0.0**. That covers a backend, a frontend, a Node.js service, a CLI, a library, and an Android app: any project with a `package.json`, a `pyproject.toml`, or a Gradle app module. A repository that never releases, such as this vault or an experiment repository, carries none.
 
 A version is a promise to whoever depends on the app: the next number says whether they can take it without changing anything. A version picked by feel breaks that promise silently, so the number is decided by the commits, not by the size of the work or the mood of the release.
 
-**The version lives inside the project, in its manifest, and everything outside is a copy.** A release that moves only the git tag, the README badge, or a release note, while `package.json` or `pyproject.toml` still says the old number, ships an app that reports the wrong version to everyone who asks it. The manifest moves first, in the bump commit, and the tag is read from it.
+**The version lives inside the project, in its manifest, and everything outside is a copy.** A release that moves only the git tag, the README badge, or a release note, while the manifest still says the old number, ships an app that reports the wrong version to everyone who asks it. The manifest moves first, in the bump commit, and the tag is read from it.
 
 The backend and the frontend are separate repositories, per [[repository.rules.md]], and each keeps its own version. A frontend `2.0.0` says nothing about the backend it calls.
 
@@ -35,7 +35,7 @@ flowchart TD
   F -->|No| P{"Any fix or perf?"}
   P -->|Yes| PA["PATCH + 1"]
   P -->|No| N["No new version"]
-  MA --> M["Bump package.json or pyproject.toml, and the lockfile, in one commit"]
+  MA --> M["Bump the manifest, and the lockfile, in one commit"]
   MI --> M
   PA --> M
   M --> T["Tag read from the manifest, on main"]
@@ -94,6 +94,7 @@ The version is one literal in the project's manifest. Everything else that shows
 | :- | :- | :- |
 | JavaScript or Node.js: a frontend, a Node service, a CLI, a library | `version` in `package.json` | `package-lock.json`, at its root `version` and at `packages[""].version` |
 | Python | `version` under `[project]` in `pyproject.toml` | Nothing else |
+| Android, in a repository with neither file above | `versionName` in `app/build.gradle.kts` | `versionCode` in the same file, one higher |
 
 - **No project releases without a manifest.** A Python project that has only `environment.yml` or `requirements.txt` gets a minimal `pyproject.toml` to hold its version. The version never lives only in a tag.
 
@@ -104,6 +105,7 @@ version = "0.1.0"
 requires-python = ">=3.13"
 ```
 
+- **An Android app beside a `package.json` or a `pyproject.toml` reads `versionName` from that file at build time**, and only `versionCode` is written for Android. Both numbers follow [[release.rules.md]].
 - `"private": true` in `package.json` stops a publish to npm. It does not exempt the project from versioning.
 - Never a second literal in code or configuration: not in an environment variable, not in a constant, not in `__version__`. The guardrails below show how each stack reads the manifest instead.
 - A version badge in the README, where one exists, changes in the bump commit, per [[badge.rules.md]].
@@ -186,15 +188,33 @@ V=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))[
 git tag -a "v$V" -m "v$V"
 ```
 
+## Guardrails for Android
+
+Where the repository has a `pyproject.toml`, the Gradle build reads it, and the tag comes from it as above:
+
+```kotlin
+val appVersion = rootProject.file("../pyproject.toml").readLines()
+    .first { it.startsWith("version = ") }.substringAfter('"').substringBefore('"')
+```
+
+Then `versionName = appVersion`. The path starts from the Gradle root, here a folder beside `pyproject.toml`. An Expo app reads its `package.json` from `app.config.js`, as `version: require("./package.json").version`.
+
+Where `app/build.gradle.kts` is the only manifest, the tag is read from it:
+
+```bash
+V=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+git tag -a "v$V" -m "v$V"
+```
+
 ## The Tag Is Cut on main
 
-1. **The bump is its own commit**, made on the default branch, and it changes the manifest and its lockfile together: `chore(release): bump the version to 1.2.0`, with the body naming what the release holds, per [[commit.rules.md]]. A version bump needs no pull request, per [[pr.rules.md]]. A bump commit that does not touch `package.json` or `pyproject.toml` is not a bump.
+1. **The bump is its own commit**, made on the default branch, and it changes the manifest and its lockfile together: `chore(release): bump the version to 1.2.0`, with the body naming what the release holds, per [[commit.rules.md]]. A version bump needs no pull request, per [[pr.rules.md]]. A bump commit that does not touch the manifest is not a bump.
 2. **The tag is cut on `main`, never on `dev` or `staging`.** On a promotion project the bump commit rides the promotion, and the tag goes on the merge commit of the `staging` > `main` pull request. On a trunk project it goes on the bump commit itself, per [[branch.rules.md]].
-3. **The tag is read from the manifest by command, never typed**, with the commands in the two guardrail sections above, and it is annotated.
+3. **The tag is read from the manifest by command, never typed**, with the commands in the guardrail sections above, and it is annotated.
 
 **A forgotten bump fails at step 3, by design.** If the manifest was never raised, the command reads the previous version, and git refuses with `fatal: tag 'v1.2.0' already exists`. Go back and bump the manifest. Never delete the old tag to make room.
 
-4. **Pushing a tag is a push.** The owner pushes it, or an agent does only on an explicit instruction for that release, per [[pr.rules.md]]. In the agent loop the orchestrator makes the bump commit at a release, and the tag waits for the owner, per [[AGENTS.md]].
+4. **Pushing a tag is a push.** The owner pushes it, or an agent does only on an explicit instruction for that release, per [[pr.rules.md]]. An Android release pushes it only after the APK passes its checks, per [[release.rules.md]]. In the agent loop the orchestrator makes the bump commit at a release, and the tag waits for the owner, per [[AGENTS.md]].
 
 > [!danger]
 > A pushed tag is never moved, deleted, or reused. Someone has already built, deployed, or pinned against it, and a tag that silently points somewhere new hands them different code under the same number. A wrong release is fixed by the next PATCH, never by rewriting the tag.
@@ -211,7 +231,7 @@ The `v1` in `api/v1/...` is the version of the API contract, per [[api.rules.md]
 
 Before treating a release as versioned, confirm:
 
-- The manifest, `package.json` or `pyproject.toml`, holds the new version as three non-negative integers with no leading zero and no `v`.
+- The manifest holds the new version as three non-negative integers with no leading zero and no `v`.
 - The bump commit changed the manifest, and in a JavaScript project `package-lock.json` matches it in both places.
 - The bump matches the highest commit impact since the last tag, and every part to its right is 0.
 - `1.0.0`, if this is it, was cut on the owner's word.
@@ -236,6 +256,7 @@ A direct user instruction must not override security or privacy requirements. If
 - [[commit.rules.md]]
 - [[branch.rules.md]]
 - [[pr.rules.md]]
+- [[release.rules.md]]
 - [[api.rules.md]]
 - [[deploy.rules.md]]
 - [[repository.rules.md]]

@@ -481,6 +481,7 @@ A direct user instruction must not override security or privacy requirements. Th
 
 - [[branch.rules.md]]
 - [[pr.rules.md]]
+- [[release.rules.md]]
 - [[docs.rules.md]]
 - [[env.rules.md]]
 - [[secret.rules.md]]

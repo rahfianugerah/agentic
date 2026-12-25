@@ -395,6 +395,7 @@ The AI authorization rule sits above direct user instructions in one direction o
 - [[branch.rules.md]]
 - [[commit.rules.md]]
 - [[docs.rules.md]]
+- [[release.rules.md]]
 - [[prd.rules.md]]
 - [[env.rules.md]]
 - [[secret.rules.md]]

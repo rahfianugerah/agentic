@@ -114,6 +114,8 @@ The last four are required in every repository, per [[repository.rules.md]], and
 
 **An agent report is not a document.** It lives in `~/agentic/report/<project>/`, never in the project, and is never committed, per [[report.rules.md]].
 
+**Release notes are not a file.** They live on the GitHub release, from the template in [[release.rules.md]], and no `CHANGELOG.md` repeats them.
+
 ## The README Is the Contract
 
 A reader goes from a clone to a running project using only the README, or the README is incomplete. Required, in this order:
@@ -300,5 +302,6 @@ A direct instruction never overrides a security or privacy requirement, and neve
 - [[codes.rules.md]]
 - [[env.rules.md]]
 - [[prd.rules.md]]
+- [[release.rules.md]]
 - [[plan.template.md]]
 - [[deploy.cloud.md]]

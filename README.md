@@ -4,7 +4,7 @@
 ![Conda](https://img.shields.io/badge/Conda-Miniconda-44A833?logo=anaconda&logoColor=white)
 ![Cloud Run](https://img.shields.io/badge/Cloud_Run-Deploy-4285F4?logo=googlecloud&logoColor=white)
 ![Obsidian](https://img.shields.io/badge/Obsidian-Vault-7C3AED?logo=obsidian&logoColor=white)
-![Rules](https://img.shields.io/badge/Rules-33-4C1D95)
+![Rules](https://img.shields.io/badge/Rules-34-4C1D95)
 ![Components](https://img.shields.io/badge/Components-27-4C1D95)
 ![Templates](https://img.shields.io/badge/Templates-22-4C1D95)
 ![Agents](https://img.shields.io/badge/Agents-9-4C1D95)
@@ -272,6 +272,7 @@ Grouped by when you reach for them, not by importance. A rule is not optional be
 | [[branch.rules.md]] | The two branch shapes, trunk and promotion, and which one a project declares |
 | [[commit.rules.md]] | Conventional Commits, an `exp` type for experiments, and what never enters a commit |
 | [[versioning.rules.md]] | Semantic Versioning: which commit raises MAJOR, MINOR, or PATCH, the reset, version 0, and the tag on `main` |
+| [[release.rules.md]] | The GitHub release of an `.apk`: the tag, the short notes with what changed, what was fixed, and the impact, the signing key, and the checks before it is public |
 | [[pr.rules.md]] | When a pull request is worth opening, what an experiment must record, and when an AI may open or merge one |
 | [[docs.rules.md]] | What every project documents, how it is written, the tag taxonomy, and the Obsidian conventions |
 | [[journal.rules.md]] | The journal written when a piece of work ends, its four questions, and the numbers it must carry |
@@ -439,6 +440,7 @@ Every adapted item has one BibTeX entry naming the exact upstream file, in its c
 - [[pr.rules.md]]
 - [[prd.rules.md]]
 - [[pwa.rules.md]]
+- [[release.rules.md]]
 - [[report.automation.md]]
 - [[report.rules.md]]
 - [[repository.rules.md]]

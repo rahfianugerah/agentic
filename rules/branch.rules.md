@@ -271,5 +271,6 @@ A direct user instruction must not override security or privacy requirements. If
 
 - [[commit.rules.md]]
 - [[pr.rules.md]]
+- [[release.rules.md]]
 - [[repository.rules.md]]
 - [[codes.rules.md]]
