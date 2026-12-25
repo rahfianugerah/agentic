@@ -445,6 +445,26 @@ class SkillReferenceTest(Sandbox):
         self.assert_clean()
 
 
+class SecurityFolderTest(Sandbox):
+    ROW = "| `awareness.rules.md` | a row |\n"
+
+    def readme(self, rows, *entries):
+        self.write("security/README.md", f"# Security\n\n| Rule | Note |\n| :- | :- |\n{rows}\n{fixtures.fence(*entries)}")
+
+    def test_a_rule_in_the_security_folder_is_a_known_standard_name(self):
+        self.edit(self.agent(), "- The brief.", "- The brief and `awareness.rules.md`.")
+        self.assert_rejected("names `awareness.rules.md`, which is not in this repository's standard and is not an alias")
+        self.write("security/awareness.rules.md", "# Awareness\n")
+        self.readme(self.ROW, fixtures.bib("security_awareness_rules", carried=None, note=None))
+        self.assert_clean()
+
+    def test_a_security_rule_with_no_row_or_citation_is_rejected(self):
+        self.write("security/awareness.rules.md", "# Awareness\n")
+        self.readme("")
+        result = self.assert_rejected("security/README.md: has no row for `awareness.rules.md`")
+        self.assertIn("security/README.md: has no citation keyed `security_awareness_rules`", result.stderr)
+
+
 class BudgetTest(Sandbox):
     def handbook(self, length):
         text = self.read("AGENTS.md")

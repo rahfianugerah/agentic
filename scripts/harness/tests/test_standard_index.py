@@ -202,6 +202,42 @@ class FloorAndEngineTest(StandardFixture):
         for name in FLOOR:
             self.assertNotIn(name, result["missing"])
 
+    def test_every_rule_file_in_the_engine_security_folder_is_in_the_floor_from_the_engine(self):
+        for name in ("xss", "sqli"):
+            self.put(self.engine / "security" / f"{name}.rules.md")
+        self.put(self.engine / "security" / "README.md")
+        self.put(self.engine / "security" / "notes.component.md")
+        other = self.home / "other"
+        self.put(other / "rules" / "agent.rules.md")
+        self.put(other / "rules" / "xss.rules.md", "loosened\n")
+        self.own_standard(agent="x\n", xss="project\n")
+        for result in (self.resolve()[0], self.resolve(standard=other)[0]):
+            self.assertEqual(sorted(result["floor"]), sorted(FLOOR + ["sqli.rules.md", "xss.rules.md"]))
+            for name in ("xss", "sqli"):
+                self.assertEqual(result["floor"][f"{name}.rules.md"], (self.engine / "security" / f"{name}.rules.md").as_posix())
+                self.assertNotIn(f"{name}.rules.md", result["missing"])
+            for name in ("README.md", "notes.component.md"):
+                self.assertNotIn(name, result["floor"])
+        self.assertEqual(self.resolve()[0]["files"]["xss.rules.md"], (self.project / "rules" / "xss.rules.md").as_posix())
+
+    def test_a_security_rule_sharing_a_name_with_another_engine_file_is_refused_naming_both_paths(self):
+        for other, name in (("rules", "xss.rules.md"), ("component", "xss.rules.md"), ("rules", "env.rules.md")):
+            with self.subTest(other=other, name=name):
+                self.put(self.engine / "security" / name)
+                self.put(self.engine / other / name)
+                message = self.refused(self.resolve)
+                self.assertIn(f"security/{name}", message)
+                self.assertIn(f"{other}/{name}", message)
+                (self.engine / "security" / name).unlink()
+                if name != "env.rules.md":
+                    (self.engine / other / name).unlink()
+        self.assertEqual(sorted(self.resolve()[0]["floor"]), FLOOR)
+
+    def test_an_engine_without_a_security_folder_has_the_four_floor_names_only(self):
+        result, _ = self.resolve()
+        self.assertFalse((self.engine / "security").exists())
+        self.assertEqual(sorted(result["floor"]), FLOOR)
+
     def test_a_missing_floor_file_is_an_error_naming_it(self):
         for name in FLOOR:
             with self.subTest(name=name):

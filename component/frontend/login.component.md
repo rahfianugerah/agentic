@@ -199,6 +199,8 @@ Map every backend error code to one sentence that names the next step. Never pri
 | Server error, 500 and above | The server is having a problem. Try again shortly |
 | No response at all | The server cannot be reached. Check the connection and try again |
 
+**The inactive message appears only after the password was checked and is correct.** Before that, an inactive account gets the first row like any other failure, so nobody learns which accounts exist, per [[identity.rules.md]].
+
 > [!danger]
 > Never reveal which half of the credential was wrong. One message covers both. This is a security requirement, not a copy preference, and it outranks any request to be more helpful here.
 

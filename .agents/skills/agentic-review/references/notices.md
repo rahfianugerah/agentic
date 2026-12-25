@@ -2,7 +2,7 @@
 
 # Third-Party Notices
 
-Agentic Standardization adapts skills, agent prompts, and methods from four open-source sources, and this file carries the license each source requires to travel with its work. **Every adaptation is rewritten for this repository by rahfianugerah; only the license texts below are copied, byte for byte.** `.agents/targets.toml` pins the sha256 of each license block under `[provenance]`, and `python scripts/harness/sync_agents.py --check` fails when one byte of a block changes.
+Agentic Standardization adapts skills, agent prompts, and methods from six open-source sources, and this file carries the license each source requires to travel with its work. **Every adaptation is rewritten for this repository by rahfianugerah; only the license texts below are copied, byte for byte.** `.agents/targets.toml` pins the sha256 of each license block under `[provenance]`, and `python scripts/harness/sync_agents.py --check` fails when one byte of a block changes.
 
 ## pstack
 
@@ -304,6 +304,34 @@ Harness2 has no NOTICE file: none exists anywhere in its tree at commit `6868817
 Agentic Standardization adapts the four guidelines of karpathy-guidelines by multica-ai, https://github.com/multica-ai/andrej-karpathy-skills, pinned at commit 2c60614: think before coding, simplicity first, surgical changes, and goal-driven execution. Upstream derives them from observations by Andrej Karpathy. They live in every agent's Focus block, the build order, and the code reviewer's quality lens, rewritten for this repository by rahfianugerah.
 
 Upstream declares the MIT License in its README and its skill file. At that commit it ships no license text and no copyright line, so there is none to reproduce here.
+
+## Claude-Red
+
+Agentic Standardization derives the stricter controls in `security/` from Claude-Red by SnailSploit and Kai Aizen, https://github.com/SnailSploit/Claude-Red, pinned at commit `6196ba7464662de34e8744d359f175d1a7bca530`, under the MIT License. Only the defences were derived, rewritten for this repository by rahfianugerah; no payload and no attack tool was carried over.
+
+```text
+MIT License
+
+Copyright (c) 2024-2025 SnailSploit / Kai Aizen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Related
 

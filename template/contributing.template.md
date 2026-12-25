@@ -42,7 +42,8 @@ flowchart LR
 5. [Pull Requests](#pull-requests)
 6. [Code Style and Tests](#code-style-and-tests)
 7. [Reporting a Bug or Requesting a Feature](#reporting-a-bug-or-requesting-a-feature)
-8. [Reporting a Security Issue](#reporting-a-security-issue)
+8. [Security Awareness](#security-awareness)
+9. [Reporting a Security Issue](#reporting-a-security-issue)
 
 ## Before You Start
 
@@ -75,6 +76,7 @@ flowchart LR
 ## Branches
 
 - [Trunk: branch from `main` and merge back into `main` by pull request.] [Or promotion: branch from `dev`; changes move `dev` to `staging` to `main`, each by pull request.]
+- `main` is protected. Only the repository owner opens and merges a pull request into it.
 - Name a branch `<type>/<description>` in lowercase kebab-case, such as `feat/csv-export` or `fix/session-timeout`. No emoji and no personal names.
 
 ## Commits
@@ -112,6 +114,14 @@ Every commit follows Conventional Commits, in English:
 
 Open an issue with what you did, what you expected, and what happened, quoting any error verbatim, and the version or commit you used.
 
+## Security Awareness
+
+- Read the Security Profile in [SECURITY.md](SECURITY.md) before your first change. A change that adds a way in, a kind of data, or an outside service updates it.
+- Your account here uses multi-factor authentication, a passkey where you can.
+- Nobody on this project asks for your password, a one-time code, or a key, in any channel. Someone who does is reported.
+- Check a package's exact name and its page before adding it, and never run a command from a message or a web page you did not look for.
+- If you leaked something, or are not sure, say so at once. A key is revoked first and discussed later, and nobody is blamed for reporting.
+
 ## Reporting a Security Issue
 
 Never in a public issue. Follow [SECURITY.md](SECURITY.md).
@@ -125,3 +135,4 @@ Never in a public issue. Follow [SECURITY.md](SECURITY.md).
 - [[pr.rules.md]]
 - [[code-of-conduct.template.md]]
 - [[security.template.md]]
+- [[awareness.rules.md]]

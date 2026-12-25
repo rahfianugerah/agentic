@@ -59,7 +59,7 @@ flowchart TD
 | A saved report, a `report-*.md` file under `report/`, opens with exactly `> Up: [[report.rules.md]]`, holds a wikilink, and ends with a `## Related` section that holds wikilinks, per [[report.rules.md]] | `up-link`, `linked`, `related` |
 | A project document's Table of Contents links every `##` heading, and every entry names one | `toc` |
 | No filler outside a quotation: "basically", "simply", "in order to", "it should be noted that" | `filler` |
-| A count badge in the vault `README.md` equals the files it counts. `Rules`: every `.md` in `rules/`. `Components`: every `.md` under `component/`. `Templates`: every `*.template.*` under `template/` and `cloud/`. `Agents`: every `.md` in `.agents/agents/`. `Skills`: every `SKILL.md` in `.agents/skills/`. `README.md` is never counted | `badge-count` |
+| A count badge in the vault `README.md` equals the files it counts. `Rules`: every `.md` in `rules/`. `Security`: every `.rules.md` in `security/`. `Components`: every `.md` under `component/`. `Templates`: every `*.template.*` under `template/` and `cloud/`. `Agents`: every `.md` in `.agents/agents/`. `Skills`: every `SKILL.md` in `.agents/skills/`. `README.md` is never counted | `badge-count` |
 
 Generated files under `.claude/` and `.codex/` get `banned-char` only. Agent and role files under `.agents/`, and the root `AGENTS.md` and `CLAUDE.md`, get `banned-char`, `wikilink`, `code-link`, `linked`, and `up-link`, which asks for a `> Up: [[...]]` first body line, and `.agents/` also gets `engine-link`, per [[harness/README.md]]. A saved report gets the saved-report row and `code-link`. `memory/`, `graph/`, and `pattern/` are never checked. A new mechanical rule goes into the script and this table in one commit, and `--self-test` still passes.
 
@@ -84,7 +84,7 @@ Every output is in English: documents, headings, comments, commits, identifiers,
 
 [[scripts/harness/check_attribution.py]] and the `commit-msg` git hook enforce it.
 
-**Citing the source of an idea is not attribution, and it is expected.** The README of `rules/`, of `.agents/agents/`, and of `.agents/skills/` carries a `## Citations` section with one BibTeX entry per item:
+**Citing the source of an idea is not attribution, and it is expected.** The README of `rules/`, of `security/`, of `.agents/agents/`, and of `.agents/skills/` carries a `## Citations` section with one BibTeX entry per item:
 
 ```bibtex
 @misc{conventionalcommits,
@@ -107,7 +107,7 @@ Every output is in English: documents, headings, comments, commits, identifiers,
 | `.env.example` | Every variable name with a placeholder, per [[env.rules.md]] |
 | `LICENSE` | `Proprietary`, or the full published license, from [[license.template.md]] |
 | `CODE_OF_CONDUCT.md` | How people behave in the project, from [[code-of-conduct.template.md]] |
-| `SECURITY.md` | How to report a vulnerability privately, from [[security.template.md]] |
+| `SECURITY.md` | The project's security profile, and how to report a vulnerability privately, from [[security.template.md]] |
 | `CONTRIBUTING.md` | How to set up, branch, commit, and open a pull request, from [[contributing.template.md]] |
 
 The last four are required in every repository, per [[repository.rules.md]], and carry no badge row; only `CONTRIBUTING.md` is long enough to need a Table of Contents. A project that needs a twelfth document usually needs a shorter README.

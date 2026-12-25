@@ -28,9 +28,9 @@ MODEL_WORD = re.compile(r"\b(opus|sonnet|haiku|fable|grok|gemini|llama|mistral|d
 SKILL_KEYS = {"name", "description"}
 # Other tools read this frontmatter as real YAML, where these would start a mapping, a comment, or a quoted scalar.
 UNSAFE_YAML = re.compile(r": | #|:$|^[\"'\[\]{}>|*&!%@`]")
-STANDARD_DIRS = ("rules", "component", "cloud", "template", "ai")
-STANDARD_PATH = re.compile(r"(?:rules|component|cloud|template|ai)/")
-FENCED_PATH = re.compile(r"(?<![\w./~-])(?:rules|component|cloud|template|ai)/[\w.*-]")
+STANDARD_DIRS = ("rules", "component", "cloud", "template", "ai", "security")
+STANDARD_PATH = re.compile(r"(?:(?:rules|component|cloud|template|ai)/|security/.)")
+FENCED_PATH = re.compile(r"(?<![\w./~-])(?:rules|component|cloud|template|ai|security)/[\w.*-]")
 # One file name, with no path, glob, or placeholder in it; the code span of a rule that names a standard file is this.
 FILE_NAME = re.compile(r"[\w-][\w.-]*\Z")
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
@@ -334,6 +334,9 @@ def check_handbook(root, agents, skills, budget, errors):
     if (root / "rules").is_dir():
         rules = [path.name for path in sorted((root / "rules").glob("*.md")) if path.name != "README.md"]
         check_listed(root, "rules/README.md", rules, "rule_", errors)
+    if (root / "security").is_dir():
+        rules = [path.name for path in sorted((root / "security").glob("*.rules.md"))]
+        check_listed(root, "security/README.md", rules, "security_", errors)
 
 
 def check_provenance(root, pins, errors):

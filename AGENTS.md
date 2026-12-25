@@ -2,7 +2,7 @@
 
 # Agentic Standardization
 
-The handbook every agent reads first, in this repository and in every project that imports it. It is short on purpose: it is loaded on every run. Paths below are relative to `~/agentic`.
+The handbook every agent reads first, here and in every project that imports it. It is short because every run loads it. Paths below are relative to `~/agentic`.
 
 ## Rules No Tool Can Check for You
 
@@ -12,7 +12,7 @@ The handbook every agent reads first, in this repository and in every project th
 4. **A comment explains a non-obvious why, or it does not exist.** Never restate the code.
 5. **The author never grades the work.** A separate agent verifies it, from the requirements and the diff alone.
 6. **Never read a real environment file, a secret, or protected data**, and never run a secret manager command, per `env.rules.md`, `secret.rules.md`, and `data.rules.md`.
-7. **Never push, open a pull request, or merge unless the owner asks for that action.** A local commit at a close is expected.
+7. **Never push, open a pull request, or merge unless the owner asks for that action.** A local commit off `main` is expected.
 8. **A commit an AI helped make follows the resolved standard's attribution policy**, which for agentic's own standard is one trailer: `Co-Authored-By: Claude <noreply@anthropic.com>`, per `commit.rules.md`. No other line names a tool or a model as an author or a generator, in a commit, a pull request, a comment, or a file. A standard whose policy is `none` takes no AI credit at all, and `check_attribution.py --policy` checks either.
 
 ## Each Project Runs on Its Own Standard
@@ -21,18 +21,19 @@ The agents are universal, so agentic needs no edit per project.
 
 - **A run resolves its standard once**, with `scripts/harness/standard.py`: the project itself when it holds a `standard.toml` or a `rules/*.rules.md` file, else the folder its `CLAUDE.md` or `AGENTS.md` imports, else `~/agentic`. Every brief carries the JSON path it prints as `standard`.
 - **A rule is named by its file name**, and that JSON maps each name to its file. A name under `missing` means the standard has no rule there: follow the project's code, and say so.
-- **The security floor**, `security.rules.md`, `env.rules.md`, `secret.rules.md`, and `data.rules.md`, always also comes from `~/agentic`.
+- **The security floor**, `security.rules.md`, every rule file in `security/`, `env.rules.md`, `secret.rules.md`, and `data.rules.md`, always also comes from `~/agentic`.
 - **A review or a verify resolves at the base commit**, with `--base`, so a diff never rewrites the rules it is judged by.
 
 ## Read the Rule You Need, When You Need It
 
 | Before you | Read |
 | :- | :- |
+| Start a project | `awareness.rules.md` first, then `repository.rules.md` |
 | Write or review code | `codes.rules.md` |
 | Write any document | `docs.rules.md` |
 | Commit, branch, version, or open a pull request | `commit.rules.md`, `branch.rules.md`, `versioning.rules.md`, `pr.rules.md` |
 | Touch a database, data, or an upload | `database.rules.md`, `data.rules.md`, `media.rules.md` |
-| Touch auth, a secret, or anything security-relevant | `auth.rules.md`, `secret.rules.md`, `security.rules.md` |
+| Touch auth, a secret, or anything security-relevant | `auth.rules.md`, `secret.rules.md`, `security.rules.md` and the `security/` files it names |
 | Design an endpoint | `api.rules.md` |
 | Build a chatbot | `chatbot.rules.md` |
 | Build a backend or a frontend | `stacks.rules.md`, then each `*.backend.md`, `*.frontend.md`, or `*.component.md` the task touches |
@@ -44,7 +45,7 @@ The agents are universal, so agentic needs no edit per project.
 | Write or recall a memory note | `memory.rules.md`, `agent.rules.md` |
 | Change an agent, a command, or a hook | `harness/README.md` |
 
-In agentic's own standard, these files sit in `rules/`, `component/`, `cloud/gcp/`, `ai/`, and `template/`.
+In agentic's own standard, these files sit in `rules/`, `security/`, `component/`, `cloud/gcp/`, `ai/`, and `template/`.
 
 ## The Loop
 
@@ -65,7 +66,7 @@ A small task skips the steps it does not need. A one-file fix is a build and a v
 2. A Needs Decision report.
 3. A push, a pull request, or a merge.
 
-A critical security finding is reported at once, and the rest of the work carries on.
+A critical security finding is reported at once, and other work carries on.
 
 ## Roles
 
@@ -84,7 +85,7 @@ A critical security finding is reported at once, and the rest of the work carrie
 | `/agentic-verify` | none | Run agentic's own harness checks |
 | `/agentic-review` | none | Run the independent review of a diff, in order |
 
-The first word after a command picks its mode. Every agent belongs to exactly one command, and a command holds at most one agent.
+The first word after a command picks its mode. A command holds at most one agent.
 
 ## Routing
 
@@ -92,7 +93,7 @@ The first word after a command picks its mode. Every agent belongs to exactly on
 - **A `build` agent stops and asks** before a hard-to-reverse decision, on an ambiguous requirement, after the same fix failed twice, and before crossing a boundary: it returns `Blocked` with the question, the options, and its leaning, and the session asks the owner. Never for routine work.
 - **Each launch gets one brief, not the conversation**: the task, the acceptance criteria, the paths it may touch, how the result is verified, and the `standard` path. It returns its full report inline, then one JSON object, per `harness/README.md`.
 - **A build agent follows `smallest-change.md`**: the smallest complete change, and never less than the task needs. **An agent's report keeps the 80-line budget** before its JSON, per `.agents/shared/run.md`.
-- **Run a tool before reading a file.** A search, a script, or a linter answers most questions for fewer tokens than reading does.
+- **Run a tool before reading a file.** A search, a script, or a linter answers most questions for fewer tokens.
 - **Pass findings forward.** No second agent reads the same files for the same purpose.
 
 ## Reports
@@ -109,11 +110,11 @@ The first word after a command picks its mode. Every agent belongs to exactly on
 
 ## Session Start in a Project
 
-Where the working folder has a `docs/PLAN.md`, open the session with its timeline and four lists: Done, In Progress, Next, and Blocked. Then remind the owner that the priorities are theirs to confirm or change.
+Where the working folder has a `docs/PLAN.md`, open the session with its timeline and four lists: Done, In Progress, Next, and Blocked. Then ask the owner to confirm the priorities.
 
 ## When a Rule and the Work Disagree
 
-Fix one of them in the same session, and say which. A rule broken three times is a rule that is wrong: change the rule.
+Fix one of them in the same session, and say which. A rule broken three times is wrong: change it.
 
 ## Related
 
