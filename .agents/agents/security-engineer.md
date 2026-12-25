@@ -60,7 +60,7 @@ Then look past the changed lines:
 
 **Audit**, at a release. The full checklist against every module, not only the changes; the scanners; the configuration that ships: debug off, interactive API docs closed or authenticated, CORS, CSP, cookies, and headers; every finding of the last audit still fixed; and the result compared with the last audit, so a regression shows.
 
-**`SECURITY.md`**, at a close, a deployment, a release, and any security-relevant change: write the file's full new text into your report, per `security.template.md`. It holds:
+**`SECURITY.md`**, at a close, a deployment, a release, and any security-relevant change: write the file's full new text into your report, per `security.template.md` and `docs.rules.md`. It holds:
 
 - the supported versions
 - the reporting channel, `To be confirmed` until the owner names one

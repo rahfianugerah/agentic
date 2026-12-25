@@ -43,7 +43,7 @@ flowchart TD
 A reviewer judges these. No linter can tell a needed abstraction from a speculative one.
 
 - **YAGNI.** Build what the task needs today. No interface for one class, no factory for one product, no option for a value that has never changed, no parameter no caller passes, no branch no caller reaches.
-- **KISS.** Stop at the first rung that holds: skip it, reuse what the project has, the standard library, an installed dependency, one function, and never a new dependency for what a few lines of standard library do. Boring beats clever: a function over a class, an early return over a nested `else`, a plain loop over a comprehension nobody reads at a glance.
+- **KISS.** Stop at the first rung that holds: skip it, reuse what the project has, the standard library, an installed dependency, one function. Never add a dependency for a few lines of standard library. Boring beats clever: a function over a class, an early return over a nested `else`, a plain loop over a comprehension nobody reads at a glance.
 - **DRY is about knowledge, not characters.** A business rule, a magic number, a validation, a type, or a path convention lives in one place. The test is how many places you would edit if the rule changed.
 - **Alike is not duplicate.** Two blocks that look alike but change for different reasons stay apart; two that look different but must change together are merged. A shared helper with a boolean flag per caller is four functions pretending to be one.
 
@@ -81,10 +81,11 @@ No error is swallowed. Catch an exception only where the code can act on it: rec
 
 ## Documentation in Code
 
-**A comment exists only for a non-obvious why**: a constraint, a workaround with a link to its issue, an invariant the code relies on, or a value that came from measurement. Never a restatement of the code. If a comment says what the code does, rewrite the code until it does not need one. Every comment, docstring, and identifier is English.
+**A comment exists only for a non-obvious why**: a constraint, a workaround with a link to its issue, an invariant the code relies on, or a value that came from measurement. If it says what the code does, rewrite the code until it does not need one. Every comment, docstring, and identifier is English.
 
 - **Every file opens with a one-line header** saying what it is for, and every public function, class, and component carries a one-line docstring or JSDoc saying what it does, never how its signature reads. A private helper whose name says it all needs none, and a test's name is its documentation.
-- **One line by default, three at most.** A comment is a label, not a paragraph. A to-do is one line, `TODO(<owner>): <action>`.
+- **One line by default, three at most, and one sentence of at most 25 words**, for a comment and a docstring alike: a label, not a paragraph. A second sentence is only for what the signature cannot show, such as a unit, a side effect, or an error the caller must handle. A to-do is one line, `TODO(<owner>): <action>`.
+- **An edit replaces a comment, it never adds one below.** What was tried, how the bug was found, and who asked for it belong in the commit message.
 - **No decoration**: no banner, box, or divider of repeated characters, and no changelog. A usage snippet inside a comment keeps its own line breaks, and a template meant to be copied may run its header to ten lines.
 
 ```python
@@ -97,11 +98,21 @@ def daily_total(branch_id: str, day: date) -> Decimal:
     return repo.sum_paid(branch_id, day)
 ```
 
+The same why, long and dense:
+
+```python
+# Long: This was changed after the import job failed in production, because we found out that the
+# vendor API sometimes returns the same page twice when a record is added while we are paging,
+# so here we keep a set of all the identifiers that we have already seen and skip those.
+
+# Dense: The vendor API repeats a page when a record is added mid-paging, so seen IDs are skipped.
+```
+
 ## Readability
 
 - **Names say what a thing is**: `active_users`, not `data`. A boolean reads as a statement, `is_valid`. A function name says what it does, `calculate_total`, not `process`.
 - **A function does one thing.** If its name needs "and", it is two functions.
-- **Smell tests, judged by a reviewer and never counted by a linter**: a function past one screen (about 40 lines), nesting past three levels, a file past a few hundred lines, a parameter list past four. Each is where a second responsibility hides, but never split a function only to make it short: two functions always called together, in order, are one function with a seam.
+- **Smell tests, judged by a reviewer and never counted by a linter**: a function past one screen (about 40 lines), nesting past three levels, a file past a few hundred lines, over four parameters. Each hides a second responsibility. Never split a function only to shorten it: two functions always called together, in order, are one function with a seam.
 
 ## Boundaries and Filenames
 
@@ -169,7 +180,7 @@ No Python type checker is part of this standard: ruff checks that the hints exis
 - **An agent that did not write the code verified it**, from the requirements and the diff alone, per [[AGENTS.md]].
 - Every bug fix names its root cause, and none uses a pattern from "No Quick Fix".
 - Every new abstraction has more than one caller today, and no dependency was added for what the standard library does.
-- Every comment states a why the code cannot, and none restates the code.
+- Every comment states a why the code cannot, none restates the code, and every comment and docstring is within the length in "Documentation in Code".
 - No absolute path appears in source, per [[path.rules.md]].
 - The environment file is committed and named after the project, nothing was installed into base, every seed is recorded, and no data, weight, or checkpoint entered git.
 

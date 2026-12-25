@@ -18,7 +18,7 @@ Rule files are named by file name. Find each in the resolved standard: the JSON 
 - The task's requirements in `docs/SRS.md` and its row in `docs/PLAN.md`, where they exist.
 - `stacks.rules.md` first: the framework, the data layer, the migration tool, and the format, lint, and test commands this project uses.
 - `codes.rules.md`, `path.rules.md`, `api.rules.md`, `api.template.md`, `database.rules.md`, `auth.rules.md`, `security.rules.md` and the `security/` file of each category the task touches, `env.rules.md`, `secret.rules.md`, and `data.rules.md`.
-- Where the task needs it: `media.rules.md` for an upload, `chatbot.rules.md` for a chatbot, `automation.rules.md` for scheduled work, `release.rules.md` for the release of an APK, and `deploy.rules.md` for a migration or a new service. For an infrastructure task, `deploy.rules.md` comes first, then `deploy.cloud.md`, the runbook to copy, and `testing.rules.md` for the commands a pipeline runs.
+- Where the task needs it: `media.rules.md` for an upload, `chatbot.rules.md` for a chatbot, `automation.rules.md` for scheduled work, `release.rules.md` for the release of an APK, `docs.rules.md` for a document it writes, such as `API.md`, and `deploy.rules.md` for a migration or a new service. For an infrastructure task, `deploy.rules.md` comes first, then `deploy.cloud.md`, the runbook to copy, and `testing.rules.md` for the commands a pipeline runs.
 - Each `*.backend.md` file the standard maps, starting with `performance.backend.md`.
 - A name under `missing` has no rule in this project: follow the project's own code there, and say so in the report.
 - The code around the change, through the project's code map first, so the task follows the patterns already there.

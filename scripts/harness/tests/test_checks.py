@@ -710,6 +710,50 @@ class DocsSelfTest(unittest.TestCase):
             self.assertIn(name, check_docs.SELF_TEST, f"{name} has no self-test sample")
 
 
+class LengthTest(unittest.TestCase):
+    """check_docs.py: the word limits of a project document."""
+
+    def setUp(self):
+        sys.path.insert(0, str(fixtures.SCRIPTS))
+        import check_docs
+
+        self.check_docs = check_docs
+
+    def lines(self, rel, text):
+        return [n for n, _ in self.check_docs.check_length(self.check_docs.parse(rel, text), None)]
+
+    def test_a_block_may_hold_60_words_and_not_61(self):
+        for form in ("{}", "- {}", "1. {}", "> {}", "| a | {} |", '<p align="justify">{}</p>'):
+            with self.subTest(form=form):
+                self.assertEqual(self.lines("README.md", form.format("word " * 60)), [])
+                self.assertEqual(self.lines("README.md", form.format("word " * 61)), [1])
+
+    def test_a_table_row_is_measured_cell_by_cell(self):
+        self.assertEqual(self.lines("README.md", f"| {'word ' * 60} | {'word ' * 60} |"), [])
+        self.assertEqual(self.lines("README.md", f"> | {'word ' * 60} | {'word ' * 60} |"), [])
+
+    def test_an_escaped_pipe_stays_inside_its_cell(self):
+        self.assertEqual(self.lines("README.md", f"| {'word ' * 31}\\| {'word ' * 31} |"), [1])
+
+    def test_an_html_comment_holds_no_words(self):
+        self.assertEqual(self.lines("README.md", f"<!-- {'word ' * 61} -->"), [])
+
+    def test_a_total_counts_neither_code_nor_tables(self):
+        prose = "\n\n".join(["word " * 50] * 40)
+        extra = f"\n\n```text\n{'word ' * 90}\n```\n\n| {'word ' * 50} |\n"
+        self.assertEqual(self.lines("README.md", prose + extra), [])
+        self.assertEqual(self.lines("README.md", prose + "\n\nword"), [1])
+
+    def test_a_document_that_grows_with_the_requirements_has_no_total(self):
+        text = "\n\n".join(["word " * 50] * 41)
+        self.assertEqual(self.lines("C:/work/app/docs/PRD.md", text), [1])
+        for name in ("SRS.md", "PLAN.md"):
+            self.assertEqual(self.lines(f"C:/work/app/docs/{name}", text), [])
+
+    def test_a_vault_document_is_left_to_a_reviewer(self):
+        self.assertEqual(self.lines("rules/x.md", f"---\ntags:\n  - kind/rule\n---\n\n{'word ' * 90}"), [])
+
+
 class CodeLinkTest(unittest.TestCase):
     """check_docs.py: which files named in code need a wikilink."""
 

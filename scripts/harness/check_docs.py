@@ -21,6 +21,10 @@ ENGINE_FILES = {"README.md", "AGENTS.md", "THIRD_PARTY_NOTICES.md"}
 # A prompt file may link the engine's scripts and configuration: they always come from ~/agentic.
 ENGINE_PREFIXES = (".agents/", "harness/", "scripts/harness/")
 CALLOUT_LIMIT = 3
+BLOCK_WORDS = 60
+DOCUMENT_WORDS = 2000
+# These two grow with the requirements, so only their blocks have a limit.
+NO_TOTAL = {"SRS.md", "PLAN.md"}
 CALLOUT_EXEMPT = {"rules/callout.rules.md"}
 TAGS = {
     "kind": {"rule", "component", "runbook", "template", "pattern", "journal"},
@@ -51,6 +55,8 @@ CALLOUT = re.compile(r"^\s*(>\s*)+\[![A-Za-z-]+\]")
 STYLED = re.compile(r'<\w+\s+style="color[^"]*"')
 STATUS = re.compile(r'<code style="color: (green|yellow|red)">')
 WIKILINK = re.compile(r"\[\[([^\]|#]*)[^\]]*\]\]")
+HTML_TAG = re.compile(r"<!--.*?-->|</?[a-zA-Z][^>]*>")
+CELL_EDGE = re.compile(r"(?<!\\)\|")
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
 TOKEN_SPLIT = re.compile(r"""[\s'"=,;()<>|&]+""")
 LINE_REF = re.compile(r"(?::\d+(?:[-,]\d+)*)+$")
@@ -166,6 +172,26 @@ def check_hard_wrap(doc, vault):
     for (n, line), (m, after) in zip(rows, rows[1:]):
         if m == n + 1 and line_kind(line) in ("prose", "list") and line_kind(after) in ("prose", "continuation"):
             yield n, "paragraph or list item continues on the next line; write it as one line"
+
+
+def words(text):
+    """Count the words, leaving out list markers, HTML tags, and bare punctuation."""
+    return sum(any(ch.isalnum() for ch in token) for token in HTML_TAG.sub(" ", LIST_ITEM.sub("", text)).split())
+
+
+def check_length(doc, vault):
+    """Hold a project document to its word limits; a vault document, which has tags, is judged by a reviewer."""
+    if tags(doc):
+        return
+    total = 0
+    for n, line in prose(doc):
+        row = line.lstrip(" \t>").startswith("|")
+        count = max(map(words, CELL_EDGE.split(line))) if row else words(line)
+        total += 0 if row else count
+        if count > BLOCK_WORDS:
+            yield n, f"{count} words in one {'table cell' if row else 'block'}; the limit is {BLOCK_WORDS}, so cut what the reader would not miss"
+    if total > DOCUMENT_WORDS and PurePosixPath(doc["path"]).name not in NO_TOTAL:
+        yield 1, f"{total} words outside code and tables; the limit is {DOCUMENT_WORDS}, so cut, or move detail to the document that owns it"
 
 
 def check_blank_lines(doc, vault):
@@ -429,6 +455,7 @@ CHECKS = {
     "trailing-whitespace": check_trailing_whitespace,
     "filler": check_filler,
     "hard-wrap": check_hard_wrap,
+    "length": check_length,
     "blank-lines": check_blank_lines,
     "fence-language": check_fence_language,
     "horizontal-rule": check_horizontal_rule,
@@ -572,6 +599,7 @@ SELF_TEST = {
         "One sentence that\ncontinues here.\n\n- an item that\n  wraps\n",
         "# T\n\nOne line.\n\n- item\n- item\n  - nested\n\n| a |\n| - |\n\n```text\nwrapped\nlines\n```\n",
     ),
+    "length": ("README.md", f"# T\n\n{'word ' * 61}\n", f"# T\n\n{'word ' * 60}\n\n```text\n{'word ' * 61}\n```\n"),
     "blank-lines": ("rules/x.md", "a\n\n\nb\n", "a\n\nb\n\n```text\n\n\n```\n"),
     "fence-language": ("rules/x.md", "```\nls\n```\n", "```bash\nls\n```\n\n````markdown\n```\nx\n```\n````\n"),
     "horizontal-rule": (

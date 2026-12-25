@@ -23,9 +23,9 @@ A project accumulates decisions nobody wrote down. Six months later the conventi
 
 The rules here are deliberately short. A standard that costs more to follow than the mistake it prevents is a standard that gets abandoned, so each one earns its place: it exists because forgetting it has actually cost something. Every rule says why, because a rule with no reason attached is dropped the first time it is inconvenient.
 
-Beside the standard sits the harness: **12 commands and the 9 agents that nine of them launch, which work in any project on that project's own standard, with no edit to agentic per project.** Installed once for the user, the commands reach every project. Each run finds the standard it must follow, so a personal project runs on this repository's rules and a team project runs on a team's standard folder. The agent that writes a change never grades it: separate agents verify every diff.
+Beside the standard sits the harness: **12 commands and the 9 agents that nine of them launch, which work in any project on that project's own standard.** Installed once for the user, they reach every project: a personal one runs on this repository's rules, a team's on the team's standard folder. The agent that writes a change never grades it.
 
-Alongside them sits a portable AI memory. An assistant with no memory relearns the same context every session; an assistant whose memory lives inside one vendor's product is a memory you lose when you switch models. So the memory is plain markdown on this machine, indexed by tools that can be rebuilt and replaced. **It is never pushed**: the standards here are shared, the memory of real projects is not.
+Alongside them sits a portable AI memory: plain markdown on this machine, indexed by tools that can be rebuilt and replaced. No session relearns the same context, and a change of model or vendor loses none of it. **It is never pushed**: the standards here are shared, the memory of real projects is not.
 
 The whole repository is an Obsidian vault. Open the folder and the graph is already wired.
 
@@ -45,7 +45,7 @@ flowchart TD
 
 ## How the Pieces Fit
 
-The owner types a command, the orchestrator launches the agents one loop step at a time, and every agent reads the one standard the run resolved. The agents and the commands are written once in `.agents/`, and `sync_agents.py` generates the folder of each tool from it. Two of the four local folders, `report/` and `memory/`, stay on this machine and are never pushed.
+The owner types a command, the orchestrator launches the agents one loop step at a time, and every agent reads the one standard the run resolved. Agents and commands are written once in `.agents/`, and `sync_agents.py` generates each tool's folder from it. `report/` and `memory/` stay on this machine and are never pushed.
 
 ```mermaid
 flowchart TD
@@ -131,7 +131,7 @@ flowchart TD
 
 ## What Each Agent Holds and Never Does
 
-The Roles table says what each agent does. This table adds how each one is held in check, from the frontmatter and the `Job` and `Never` sections of its file in [[.agents/agents/README.md]]. **A `deep` agent analyses, designs, plans, orchestrates, and judges; a `build` agent writes code and tests**, per [[harness/README.md]]. The tools come from the vocabulary in [[harness/README.md]]: `read`, `search`, `edit`, `run`, `web`, and `delegate`, which only the orchestrator holds.
+The Roles table says what each agent does. This one adds how each is held in check, from its file in [[.agents/agents/README.md]]. **A `deep` agent analyses, designs, plans, orchestrates, and judges; a `build` agent writes code and tests.** [[harness/README.md]] defines the tool names, and only the orchestrator holds `delegate`.
 
 | Agent | Tier | Tools | Never | Launched |
 | :- | :- | :- | :- | :- |
