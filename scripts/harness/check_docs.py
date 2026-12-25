@@ -31,6 +31,7 @@ TAGS = {
 WORKFLOW_KINDS = {"rule", "component", "runbook", "template"}
 COUNT_BADGES = {
     "Rules": ("rules/*.md",),
+    "Security": ("security/*.rules.md",),
     "Components": ("component/**/*.md",),
     "Templates": ("template/*.template.*", "cloud/**/*.template.*"),
     "Agents": (".agents/agents/*.md",),

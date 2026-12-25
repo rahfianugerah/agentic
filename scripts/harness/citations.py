@@ -17,7 +17,7 @@ PLUGIN_FOLDER = re.compile(r"github\.com/cursor/plugins(?:/(?:tree|blob)/main(?:
 REPO_ROOT = re.compile(r"https?://github\.com/[\w.-]+/[\w.-]+/?\Z")
 # A `/tree/` url names a folder, and a folder is not the exact upstream file.
 FOLDER_URL = re.compile(r"github\.com/[\w.-]+/[\w.-]+/tree/")
-CITATION_READMES = (".agents/agents/README.md", ".agents/skills/README.md", "rules/README.md", "harness/README.md")
+CITATION_READMES = (".agents/agents/README.md", ".agents/skills/README.md", "rules/README.md", "harness/README.md", "security/README.md")
 
 
 def read_bib_value(block, pos):

@@ -43,6 +43,8 @@ STANDARD_SUFFIXES = (".rules.md", ".component.md", ".cloud.md", ".backend.md", "
 TEMPLATE_MARK = ".template."
 SKIP_DIRS = (".git", ".agents", ".claude", ".codex", "node_modules", "report", "graph", "pattern", "journal", "scripts")
 FLOOR_NAMES = ("security.rules.md", "env.rules.md", "secret.rules.md", "data.rules.md")
+# Every rule file in this engine folder is also part of the floor, and always comes from the engine.
+FLOOR_DIR = "security/"
 ENGINE_NAMES = ("report.rules.md", "report.template.md", "run-report.template.md", "harness/README.md")
 ALIASES = {"auth.rules.md": ("sso.rules.md",)}
 TARGETS = ".agents/targets.toml"
@@ -461,7 +463,22 @@ def standard_changes(root, sha):
     """Every standard file, standard.toml, import file, and engine file that differs from the base commit, floor files first, none left out."""
     out = run_git(root, "diff", "--name-only", "--no-renames", "-z", sha, "--") + run_git(root, "ls-files", "-o", "--exclude-standard", "-z")
     names = {n for n in out.split("\0") if n and standard_change(n)}
-    return sorted(names, key=lambda n: (n.rsplit("/", 1)[-1] not in FLOOR_NAMES, n))
+    in_floor = lambda n: n.rsplit("/", 1)[-1] in FLOOR_NAMES or (n.startswith(FLOOR_DIR) and n.endswith(".rules.md"))
+    return sorted(names, key=lambda n: (not in_floor(n), n))
+
+
+def security_floor(engine_tree):
+    """Map each rule file of the engine's security folder to its path; refuse a name any other engine file also has, a floor name included."""
+    listing = engine_tree.files(set(SKIP_DIRS))
+    found = {}
+    for rel in listing:
+        name = rel.rsplit("/", 1)[-1]
+        if rel.startswith(FLOOR_DIR) and name.endswith(".rules.md"):
+            clash = next((other for other in listing if other != rel and other.rsplit("/", 1)[-1] == name), None)
+            if clash:
+                raise StandardError(f"{rel} and {clash} share the name {name}; a security rule name must be unique in the engine")
+            found[name] = engine_tree.path(rel)
+    return found
 
 
 def resolve(slug, project_dir, flags=None, standard=None, base=None, home=None, engine=ENGINE, report_root=None):
@@ -492,6 +509,7 @@ def resolve(slug, project_dir, flags=None, standard=None, base=None, home=None, 
         if not engine_tree.has(f"rules/{name}"):
             raise StandardError(f"floor file not found in the engine: {name}")
         floor[name] = engine_tree.path(f"rules/{name}")
+    floor.update(security_floor(engine_tree))
     result = {
         "slug": slug,
         "project": project,
@@ -504,7 +522,7 @@ def resolve(slug, project_dir, flags=None, standard=None, base=None, home=None, 
         "files": {**{name: tree.path(rel) for name, rel in rels.items()}, **{name: tree.path(rels[other]) for name, other in aliases.items()}},
         "floor": floor,
         "aliases": aliases,
-        "missing": sorted(set(engine_rels) - set(rels) - set(aliases) - set(FLOOR_NAMES) - {rel.rsplit("/", 1)[-1] for rel in ENGINE_NAMES}),
+        "missing": sorted(set(engine_rels) - set(rels) - set(aliases) - set(floor) - {rel.rsplit("/", 1)[-1] for rel in ENGINE_NAMES}),
         "shadowed": [tree.path(rel) for rel in shadowed],
         "engine": engine_files,
         "warnings": warnings,
