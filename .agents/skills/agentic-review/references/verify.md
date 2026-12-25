@@ -54,10 +54,10 @@ Verify login-otp/T-03: Fail
 code-reviewer           Fail  review: comment restates the code at app/auth/otp.py:42; verify: 12 checks ran, 0 failed
 security-engineer       Pass  no finding
 Reports: report-code-reviewer-to-backend-engineer-login-otp-20261128-09_02_44.md
-Next: the agent that built T-01 fixes the code reviewer's items
+Next: a new launch of the role that built T-01 fixes the code reviewer's items
 ```
 
-Launched by another role or by `/agentic-orchestrate`, the verdict and the saved report paths go back to that session, which routes a fix to the agent that built the task.
+Launched by another role or by `/agentic-orchestrate`, the verdict and the saved report paths go back to that session, which routes a fix to the role that built the task.
 
 ## Related
 

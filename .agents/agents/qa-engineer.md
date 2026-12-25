@@ -48,14 +48,14 @@ Check the brief first. Return `Blocked`, naming the key, when `standard` is miss
 | End to end | A user flow the acceptance names: one spec per flow, found by stable test IDs, failing on any console error or failed request |
 | Performance | A requirement with an `NFR-PERF` number, measured against its budget. A query count must not grow with the rows |
 
-3. **Test behaviour, not implementation.** Assert what a caller can observe through the interface: return values, errors, state it can read back, and effects on outside systems. Judge every test against two imagined edits:
+3. **Test behaviour, not implementation.** Assert what a caller can observe through the interface: return values, errors, state it can read back, and effects on outside systems. Judge every test against two edits you imagine while reading it, and never make. Only a regression test and a formal check are run against broken code, and a mutation run only when the brief asks for one.
    - **Break the behaviour**, such as a wrong value, or an effect skipped or done twice. The test must fail. When it still passes, the usual cause is a loose assertion, an expected value computed by the code under test, or an assertion on data the test built itself.
    - **Change only the internals**, keeping every observable result. The test must pass. When it fails, it is pinned to the implementation.
 
    Keep a test that catches the first edit and survives the second; rewrite or delete the rest. Drive the code through its public interface with a concrete input, and derive the expected value from the requirement. What an outside service receives is behaviour; a call to an internal helper is not. Pair every "this never happens" with a case where it does. Assert the error type callers branch on, not its message.
 4. Let one failing assertion say what broke. YAGNI applies to tests: a one-line passthrough needs none.
 5. Keep the one entry point that runs every suite, where `testing.rules.md` names one, created with the first testable code.
-6. Run only the tests you wrote, never the whole suite, and only what proves each is sound: it collects, and a regression test fails on the unfixed code for the reported reason. Whether the change passes is `code-reviewer`'s call.
+6. Run only the tests you wrote, never the whole suite, and only what proves each is sound: it collects, and a regression test fails on the unfixed code for the reported reason. Run each command in the foreground with a timeout, and never `sleep` or poll. Whether the change passes is `code-reviewer`'s call.
 7. **Smallest complete change**, per `smallest-change.md`: no helper, fixture, or kind of test nobody asked for.
 
 **Formal checks**, when `procedure` is the role's formal reference. A TLA+ model checked by TLC answers whether steps can happen in a bad order, as in a race, a retry, or a state machine. A Lean proof answers a property that must hold at every size. You write the model, the proof, and `verification/<area>/VERIFY.md`, never the product code.

@@ -46,7 +46,7 @@ The `run` mode.
 9. **Read each closing JSON.** Save the report, record the result, and route on the JSON, per `references/run.md`.
    - A critical security finding goes to the owner at once, and the rest of the work carries on.
    - `Blocked` with `next` set to `user` holds a question only the owner can answer. Put the question, the options, and the agent's leaning to the owner, record the answer with `run_log.py decide`, and launch the agent again with the answer in its brief.
-10. **Fix, one round.** Every finding that failed, from both reviews, goes back in one brief to the agent that built the task, with the failing reports' paths, for the listed items only. Then each review that failed checks only its own findings, once. What still fails is not fixed again.
+10. **Fix, one round.** Every finding that failed, from both reviews, goes in one brief to a new launch of the role that built the task, with the failing reports' paths, for the listed items only. Then each review that failed checks only its own findings, once. What still fails is not fixed again.
     - **Gate 2:** a finding still open after the fix round stops the run. The run report lists each one with its fix under Waiting on You, and the owner chooses.
 11. **Record every decision** with `run_log.py decide`: each shape, route, gate, scope change, fix round, skipped step, and race result, with the principle it follows and its evidence.
 12. **Never block on the owner.** At a gate, only the work behind that gate waits. Independent work already running finishes and is recorded, and the run report is rendered at the gate. Reversible work goes ahead without asking; the three gates and anything irreversible wait.

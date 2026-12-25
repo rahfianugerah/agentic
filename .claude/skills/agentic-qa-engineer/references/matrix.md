@@ -32,7 +32,7 @@ Every kind of test costs time to write and time on every run. **Pick the fewest 
 
    | What changed | Pick | Add only when |
    | :- | :- | :- |
-   | Pure logic | unit | property-based when the inputs are wide: parsing, money, dates. Mutation when the logic is critical and the tests look complete |
+   | Pure logic | unit | property-based when the inputs are wide: parsing, money, dates. Mutation only when the owner asks for it |
    | An API contract | functional, contract | integration when the route touches the database |
    | A query | integration | benchmark when the table is large or the query sits on a hot path. A migration also upgrades and downgrades on a fresh database |
    | A UI flow | UI | acceptance when the owner signs the flow off; usability when the flow is new to users |

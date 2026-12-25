@@ -27,7 +27,7 @@ How the analyst role decides a shape. The Design Pass and Follow the Build are t
 2. Check the code against the design: the types and signatures, each boundary, one owner per piece of state, and one way per task.
 3. Sort each difference:
    - **Holds**: the code differs from the design, but every boundary and every owner holds. Record the difference in the design, and move on.
-   - **Drift**: a boundary is crossed, or a piece of state gains a second owner. It becomes a fix task for the agent that built it, naming the design line it breaks.
+   - **Drift**: a boundary is crossed, or a piece of state gains a second owner. It becomes a fix task for a new launch of the role that built it, naming the design line it breaks.
    - **Repeat**: the same workaround in two places, or a second flag that must stay in step with a first. Stop patching. Redesign per Redesign From First Principles, and deliver the new shape as ordered tasks.
 4. A redesign that changes scope, an API that other code already calls, or a data model already shipped is `Needs Decision`.
 

@@ -88,7 +88,7 @@ The first word after a command picks its mode. Every agent belongs to exactly on
 
 - **Cheapest tier first.** Route each task through the command of the cheapest agent that does it well: mechanical work to a script the session runs, code to a `build` agent, and a `deep` agent only for the jobs its command names.
 - **A `build` agent stops and asks** before a hard-to-reverse decision, on an ambiguous requirement, after the same fix failed twice, and before crossing a boundary: it returns `Blocked` with the question, the options, and its leaning, and the session asks the owner. Never for routine work.
-- **Each agent gets a brief, not the conversation**: the task, the acceptance criteria, the paths it may touch, how the result is verified, and the `standard` path. It returns its full report inline, then one JSON object, per `harness/README.md`.
+- **Each launch gets one brief, not the conversation**: the task, the acceptance criteria, the paths it may touch, how the result is verified, and the `standard` path. It returns its full report inline, then one JSON object, per `harness/README.md`.
 - **A build agent follows `smallest-change.md`**: the smallest complete change, and never less than the task needs. **An agent's report keeps the 80-line budget** before its JSON, per `.agents/shared/run.md`.
 - **Run a tool before reading a file.** A search, a script, or a linter answers most questions for fewer tokens than reading does.
 - **Pass findings forward.** No second agent reads the same files for the same purpose.
