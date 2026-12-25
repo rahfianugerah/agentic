@@ -14,6 +14,7 @@ Every rule file in this folder owns one subject and is named `<subject>.rules.md
 | [[badge.rules.md]] | shields.io badges: the two kinds, the product name, and Title Case on every state |
 | [[branch.rules.md]] | The two branch shapes, trunk and promotion, and which one a project declares |
 | [[callout.rules.md]] | The callout types, where one is required, and where it is forbidden |
+| [[chatbot.rules.md]] | Every model reply in TOON and checked by the server, and one guardrail file per field the chatbot may answer |
 | [[codes.rules.md]] | The rules a tool enforces with their settings, YAGNI, KISS, DRY, no quick fix, the comment policy, directory boundaries, and the Python environment |
 | [[commit.rules.md]] | Conventional Commits, an `exp` type for experiments, and what never enters a commit |
 | [[data.rules.md]] | Four data classes: the schema is readable, rows need explicit approval, and protected data is never read |
@@ -100,6 +101,14 @@ Each entry credits where the idea came from: the publisher of an outside standar
   author={rahfianugerah},
   year={2026},
   url={https://github.com/rahfianugerah/agentic}
+}
+
+@misc{rule_chatbot_rules,
+  title={TOON Specification 4.4},
+  author={Johann Schopplich},
+  year={2026},
+  url={https://github.com/toon-format/spec/blob/main/SPEC.md},
+  note={Adapted for this repository by rahfianugerah}
 }
 
 @misc{rule_codes_rules,

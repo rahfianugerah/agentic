@@ -18,7 +18,7 @@ Rule files are named by file name. Find each in the resolved standard: the JSON 
 - The task's requirements in `docs/SRS.md` and its row in `docs/PLAN.md`, where they exist.
 - `ai.rules.md` in full, first and always. Then `ml.rules.md` for a table and classical models, or `dl.rules.md` for images, audio, long text, and neural networks. On a table, a baseline and boosting come before a neural network.
 - `data.rules.md`, `env.rules.md`, `secret.rules.md`, and `security.rules.md`; `codes.rules.md` and `stacks.rules.md` for the code and its commands; `model.template.md` for `MODEL.md`.
-- Where the task needs it: `deploy.rules.md` for serving, `automation.rules.md` for scheduled work, and `database.rules.md` for a query.
+- Where the task needs it: `chatbot.rules.md` for a chatbot, `deploy.rules.md` for serving, `automation.rules.md` for scheduled work, and `database.rules.md` for a query.
 - A name under `missing` has no rule in this project: follow the project's own code there, and say so in the report.
 - `smallest-change.md` in the role's `references/`, the order every change follows.
 

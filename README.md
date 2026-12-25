@@ -4,7 +4,7 @@
 ![Conda](https://img.shields.io/badge/Conda-Miniconda-44A833?logo=anaconda&logoColor=white)
 ![Cloud Run](https://img.shields.io/badge/Cloud_Run-Deploy-4285F4?logo=googlecloud&logoColor=white)
 ![Obsidian](https://img.shields.io/badge/Obsidian-Vault-7C3AED?logo=obsidian&logoColor=white)
-![Rules](https://img.shields.io/badge/Rules-32-4C1D95)
+![Rules](https://img.shields.io/badge/Rules-33-4C1D95)
 ![Components](https://img.shields.io/badge/Components-27-4C1D95)
 ![Templates](https://img.shields.io/badge/Templates-22-4C1D95)
 ![Agents](https://img.shields.io/badge/Agents-9-4C1D95)
@@ -295,6 +295,7 @@ Grouped by when you reach for them, not by importance. A rule is not optional be
 | [[repository.rules.md]] | One deployable per repository, git hygiene, and what every project documents |
 | [[stacks.rules.md]] | The stack every project starts from, the commands each layer runs, and what needs a written exception |
 | [[api.rules.md]] | The REST contract: the route shape, the error shape, pagination, and tool endpoints |
+| [[chatbot.rules.md]] | Every model reply in TOON and checked by the server, and one guardrail file per field the chatbot may answer |
 | [[agent.rules.md]] | When an agent writes a memory note, and how many |
 | [[analytics.rules.md]] | Which chart a shape of data earns, the guardrails against distortion, and the no-3D gate |
 | [[prd.rules.md]] | The PRD every project carries, written before the code, and the non-goals that bound it |
@@ -424,6 +425,7 @@ Every adapted item has one BibTeX entry naming the exact upstream file, in its c
 - [[badge.rules.md]]
 - [[branch.rules.md]]
 - [[callout.rules.md]]
+- [[chatbot.rules.md]]
 - [[codes.rules.md]]
 - [[commit.rules.md]]
 - [[data.rules.md]]

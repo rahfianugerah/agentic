@@ -101,6 +101,7 @@ The commands each layer runs, from the project root. The rules each lint command
 - Pin the SDK major version like any other dependency, and treat a model identifier as configuration rather than a literal spread through the code.
 - Any write action performed by a model requires a confirmation flow and an audit trail.
 - **Treat every model response as untrusted input.** It is generated from data a person typed, so it is never rendered as HTML and never executed.
+- **A chatbot follows [[chatbot.rules.md]]**: every reply in TOON, checked by the server, and one guardrail file per field.
 - The memory layer runs on PostgreSQL, per [[memory.rules.md]]. It is an index over markdown, not a replacement for the database.
 
 ## Runtime and Deployment

@@ -34,6 +34,7 @@ The agents are universal, so agentic needs no edit per project.
 | Touch a database, data, or an upload | `database.rules.md`, `data.rules.md`, `media.rules.md` |
 | Touch auth, a secret, or anything security-relevant | `auth.rules.md`, `secret.rules.md`, `security.rules.md` |
 | Design an endpoint | `api.rules.md` |
+| Build a chatbot | `chatbot.rules.md` |
 | Build a backend or a frontend | `stacks.rules.md`, then each `*.backend.md`, `*.frontend.md`, or `*.component.md` the task touches |
 | Write or plan tests | `testing.rules.md` |
 | Deploy | `deploy.rules.md`, `deploy.cloud.md` |

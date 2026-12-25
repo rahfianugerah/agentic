@@ -200,6 +200,7 @@ Do not:
 - [[ai/README.md]]
 - [[ml.rules.md]]
 - [[dl.rules.md]]
+- [[chatbot.rules.md]]
 - [[codes.rules.md]]
 - [[database.rules.md]]
 - [[model.template.md]]
