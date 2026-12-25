@@ -5,7 +5,7 @@
 > [!important]
 > `.agents/` is the only place an agent, a command, or a shared source is edited. Every tool's folder is generated from it by `scripts/harness/sync_agents.py`, and a generated file is never edited by hand.
 
-The harness is everything around the model that makes its output trustworthy without a person reading every line: the agents, the commands that launch them, the hooks, and the checks. The model's weights are fixed; this is the part that can be improved. **It is universal: it runs in any project, on that project's own standard, and agentic needs no edit per project.**
+The harness is everything around the model that makes its output trustworthy without a person reading every line: the agents, the commands that launch them, the hooks, and the checks. The model's weights are fixed; this part can be improved. **It is universal: it runs in any project, on that project's own standard, and agentic needs no edit per project.**
 
 ## Core Requirement
 
@@ -110,7 +110,9 @@ One folder per command, `.agents/skills/agentic-<role>/`, in the open Agent Skil
 | `assets/` | A file a mode copies into a project and fills in |
 | `references/run.md`, `notices.md`, `root-cause.md`, `roster.md` | Generated. Never written by hand |
 
-- **Every agent belongs to exactly one command, and a command holds at most one agent.** A command's `SKILL.md` names its agent, so the command can launch it alone. Three commands hold none: `/agentic-create-agent`, `/agentic-verify`, and `/agentic-review`, which the session runs itself. `--check` fails on each break. A mode may still launch another command's agent: `/agentic-code-reviewer interrogate` launches `qa-engineer` adversaries, and `/agentic-review` runs `/agentic-code-reviewer` and then `/agentic-security-engineer review`.
+- **Every agent belongs to exactly one command, and a command holds at most one agent.** A command's `SKILL.md` names its agent, so the command can launch it alone. `--check` fails on each break.
+- **Three commands hold no agent, and the session runs them itself**: `/agentic-create-agent`, `/agentic-verify`, and `/agentic-review`.
+- **A mode may still launch another command's agent**: `/agentic-code-reviewer interrogate` launches `qa-engineer` adversaries, and `/agentic-review` runs `/agentic-code-reviewer` and then `/agentic-security-engineer review`.
 - **No agent has a command of its own.** An agent runs alone through its command. A per-agent command an older sync wrote is deleted through the manifest.
 - **The first word after the command picks the mode.** With none, the command picks the mode from what is asked, says which in one line, and goes on. A mode names its agents and the reference that drives them.
 - **A reference can drive an agent.** The brief's `procedure` then holds the reference's absolute path, and the agent reads it in full and follows it step by step.
@@ -248,11 +250,15 @@ git config core.hooksPath scripts/harness/githooks
 - **A bad payload or a crash of the hook itself** exits 0 with one line, in both scopes.
 
 > [!warning]
-> A tool with no hooks still gets every check, because the git hooks and `--check` do not depend on the tool. A tool with no setting for commit attribution is covered the same way: the `commit-msg` hook allows only the AI co-author trailer and rejects any other credit, whoever wrote it. In this repository, the Claude Code adapter writes that trailer into `attribution.commit`, so Claude Code adds it to every commit it makes here.
+> A tool with no hooks still gets every check, because the git hooks and `--check` do not depend on the tool. Attribution is covered the same way: the `commit-msg` hook allows only the AI co-author trailer and rejects any other credit, whoever wrote it. Here, the Claude Code adapter also writes that trailer into `attribution.commit`.
 
 ## Adding a Tool
 
-1. Add `scripts/harness/adapters/<tool>.py` with four functions: `render(agents, skills, target)` returns a mapping of `("agents" or "skills", relative path)` to file content, `render_hooks(hooks, existing)` returns the tool's repository hook configuration as a JSON object, `user_group(key, command, timeout)` returns the event and the settings group of one user-scope hook, and `warnings(agents, hooks)` returns one line for each feature the tool lacks. It also sets `USER_HOOKS_FILE` and `OWNS_ATTRIBUTION`.
+1. Add `scripts/harness/adapters/<tool>.py`, which sets `USER_HOOKS_FILE` and `OWNS_ATTRIBUTION` and has four functions:
+   - `render(agents, skills, target)` returns a mapping of `("agents" or "skills", relative path)` to file content.
+   - `render_hooks(hooks, existing)` returns the tool's repository hook configuration as a JSON object.
+   - `user_group(key, command, timeout)` returns the event and the settings group of one user-scope hook.
+   - `warnings(agents, hooks)` returns one line for each feature the tool lacks.
 2. Add a `[targets.<tool>]` table to `.agents/targets.toml` with `agents_dir`, `skills_dir`, and `hooks_file` for the repository, `user_agents_dir`, `user_skills_dir`, and `user_hooks_file` for the user scope, and a `[targets.<tool>.models]` table that maps `deep`, `build`, and `fast` to model IDs. The table's name is the adapter's file name unless an `adapter` key says otherwise. An empty folder value skips that kind of file.
 3. Run `sync_agents.py`. No agent and no command changes.
 

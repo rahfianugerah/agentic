@@ -21,7 +21,7 @@ Rule files are named by file name. Find each in the resolved standard: the JSON 
 - The API contract in the backend's `API.md`.
 - `codes.rules.md`, `path.rules.md`, `auth.rules.md`, `security.rules.md`, `web.rules.md`, and `secret.rules.md`.
 - `stacks.rules.md` for the frontend stack: the component library, the design system, the component lookup tool, the data layer, and the commands it names. Then each `*.component.md` the screen uses, starting with `uix.component.md` and `darkmode.component.md`.
-- Where the task needs it: `dashboard.component.md` and `analytics.rules.md` for a chart, `search.component.md` for search, `log.component.md` for the activity log, `pwa.rules.md` for offline, `chatbot.rules.md` for a chat screen, and `media.rules.md` for an upload.
+- Where the task needs it: `dashboard.component.md` and `analytics.rules.md` for a chart, `search.component.md` for search, `log.component.md` for the activity log, `pwa.rules.md` for offline, `chatbot.rules.md` for a chat screen, `media.rules.md` for an upload, and `docs.rules.md` for a document it writes.
 - `performance.frontend.md`, and the test ID rule in `testing.frontend.md`.
 - `smallest-change.md` in the role's `references/`, the order every change follows.
 

@@ -2,7 +2,7 @@
 
 # Third-Party Notices
 
-Agentic Standardization adapts skills, agent prompts, and methods from six open-source sources, and this file carries the license each source requires to travel with its work. **Every adaptation is rewritten for this repository by rahfianugerah; only the license texts below are copied, byte for byte.** `.agents/targets.toml` pins the sha256 of each license block under `[provenance]`, and `python scripts/harness/sync_agents.py --check` fails when one byte of a block changes.
+Agentic Standardization adapts skills, agent prompts, and methods from six open-source sources, and this file carries the license each source requires. **Every adaptation is rewritten for this repository by rahfianugerah; only the license texts below are copied, byte for byte.** `.agents/targets.toml` pins the sha256 of each block under `[provenance]`, and `python scripts/harness/sync_agents.py --check` fails when one byte changes.
 
 ## pstack
 
@@ -62,7 +62,9 @@ SOFTWARE.
 
 ## ponytail
 
-Agentic Standardization adapts five skills from ponytail by DietrichGebert, https://github.com/dietrichgebert/ponytail, pinned at commit ebd8654, under the MIT License: the smallest-complete-change order, the quality review and audit, the debt ledger, and the help card. Its sixth skill, ponytail-gain, is not ported: it prints ponytail's own benchmark figures, measured on another harness, and agentic keeps no usage tracking. The adaptations are rewritten for this repository by rahfianugerah.
+Agentic Standardization adapts five skills from ponytail by DietrichGebert, https://github.com/dietrichgebert/ponytail, pinned at commit ebd8654, under the MIT License: the smallest-complete-change order, the quality review and audit, the debt ledger, and the help card.
+
+Its sixth skill, ponytail-gain, is not ported: it prints ponytail's own benchmark figures, measured on another harness, and agentic keeps no usage tracking. The adaptations are rewritten for this repository by rahfianugerah.
 
 ```text
 MIT License
